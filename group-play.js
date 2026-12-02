@@ -74,6 +74,22 @@ function init(){
  $("gpEqual").addEventListener("click",()=>{const base=Math.floor(1000/members.length)/10;members.forEach((m,i)=>m.share=i===members.length-1?Number((100-base*(members.length-1)).toFixed(1)):base);renderMembers()});
  ["gpLines","gpPrice","gpPrize","gpName"].forEach(id=>$(id).addEventListener("input",()=>{renderSummary();renderParticipation()}));
  $("gpBuild").addEventListener("click",build);$("gpSave").addEventListener("click",save);$("gpExport").addEventListener("click",exportCSV);$("gpApplyConfirm").addEventListener("click",applyConfirmation);$("gpInviteAccept").addEventListener("click",acceptInvite);
+ try{
+  const saved=JSON.parse(localStorage.getItem(STORE)||"[]");
+  if(saved.length&&saved[0].inviteId){
+   const last=saved[0];inviteId=last.inviteId;
+   members=Array.isArray(last.members)?last.members:members;
+   lines=Array.isArray(last.lines)?last.lines:[];
+   $("gpName").value=last.name||$("gpName").value;
+   $("gpLines").value=lines.length||$("gpLines").value;
+   if(last.lineCost)$("gpPrice").value=last.lineCost;
+   if(last.prize)$("gpPrize").value=last.prize;
+   if(lines.length){
+    $("gpLinesOut").innerHTML=lines.map((a,i)=>'<div class="gp-line"><small>GROUP LINE '+String(i+1).padStart(2,"0")+'</small>'+balls(a)+'</div>').join("");
+    $("gpSave").disabled=false;$("gpExport").disabled=false;
+   }
+  }
+ }catch(e){}
  renderMembers();const match=location.hash.match(/(?:^#|&)gp-invite=([^&]+)/);if(match){document.querySelectorAll(".view").forEach(v=>v.classList.remove("active"));$("groupinvite").classList.add("active");showInvite(match[1]);}
 }
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();
