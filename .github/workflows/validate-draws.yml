@@ -1,0 +1,29 @@
+name: Validate draws
+
+# Runs whenever draws.csv is changed by hand (or from the web page). It checks every line
+# against the page's rules and re-checks the most recent draws against the sources.
+# A red cross means a line is malformed or clearly disagrees with the sources: open
+# draws.csv, fix or remove that line, and commit.
+
+on:
+  push:
+    paths:
+      - 'draws.csv'
+  pull_request:
+    paths:
+      - 'draws.csv'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Validate and audit
+        run: python scripts/update_draws.py --csv draws.csv --check --audit 15
