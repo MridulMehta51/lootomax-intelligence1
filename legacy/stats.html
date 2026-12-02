@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#14263B">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="site.css">
+<title>Lotto Max Checker: statistics</title>
+<meta name="description" content="How every Lotto Max draw compares with chance: number frequency, draw shape, gaps and a repeatable prediction test.">
+<style>
+main{max-width:62rem; margin:0 auto; padding:1.25rem 1rem 1rem;}
+.datanote{margin-top:1rem; padding-top:1.25rem; border-top:1px solid var(--line); font-size:.9rem; color:var(--muted);}
+.datanote p{margin:.4rem 0 0; max-width:46rem;}
+a{color:var(--ink);}
+a:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid var(--focus); outline-offset:2px;}
+.back{margin:0 0 1rem; font-size:.97rem;}
+h1{font-size:2rem; line-height:1.12; margin:0 0 .5rem; letter-spacing:-.01em;}
+h2{font-size:1.35rem; line-height:1.2; margin:0 0 .3rem;}
+.lede{margin:0 0 1.25rem; color:var(--muted); max-width:38rem;}
+.sub{margin:0 0 1rem; color:var(--muted); max-width:42rem; font-size:.98rem;}
+.controls{display:flex; flex-wrap:wrap; align-items:center; gap:.5rem .75rem; margin-bottom:1.5rem;}
+.controls label{font-weight:700;}
+select{font:inherit; color:var(--ink); background:var(--card); border:1.5px solid var(--ink); border-radius:10px; padding:.5rem .6rem; min-height:2.75rem; max-width:100%;}
+#latest{color:var(--muted); font-size:.95rem;}
+section{padding:1.5rem 0; border-top:1px solid var(--line);}
+.mono{font-variant-numeric:tabular-nums;}
+.glance{display:grid; grid-template-columns:repeat(auto-fit,minmax(11rem,1fr)); gap:.9rem 1.5rem; margin:0;}
+.glance div{margin:0;}
+.glance dt{color:var(--muted); font-size:.92rem;}
+.glance dd{margin:0; font-size:1.2rem; font-weight:700; font-variant-numeric:tabular-nums;}
+/* the heat slip */
+.slipwrap{display:grid; gap:1.25rem; align-items:start;}
+@media (min-width:52rem){ .slipwrap{grid-template-columns:minmax(0,26rem) minmax(0,1fr);} }
+.heat{display:grid; grid-template-columns:repeat(7,1fr); gap:.4rem;}
+.cell{border:1.5px solid var(--line); border-radius:12px; padding:.35rem .1rem .3rem; text-align:center; line-height:1.1;
+  background:color-mix(in srgb, var(--pick) calc(var(--k)*100%), var(--card)); color:var(--ink);}
+.cell.dark{color:var(--pick-ink);}
+.cell b{display:block; font-size:1.05rem; font-variant-numeric:tabular-nums;}
+.cell small{display:block; font-size:.72rem; opacity:.85; font-variant-numeric:tabular-nums;}
+.legend{display:flex; align-items:center; gap:.6rem; margin:.7rem 0 0; font-size:.88rem; color:var(--muted);}
+.legend i{flex:1; height:.55rem; border-radius:999px; border:1px solid var(--line);
+  background:linear-gradient(90deg,var(--card),color-mix(in srgb,var(--pick) 50%,var(--card)),var(--pick));}
+.verdict{border-radius:14px; padding:.9rem 1rem; border:1.5px solid var(--line); background:var(--card);}
+.verdict.fair{background:var(--clear-bg); color:var(--clear-ink); border-color:var(--clear-line);}
+.verdict.odd{background:var(--hit-bg); color:var(--hit-ink); border-color:var(--hit-line);}
+.verdict h3{margin:0 0 .25rem; font-size:1.1rem;}
+.verdict p{margin:.25rem 0 0;}
+.lists{display:grid; grid-template-columns:1fr 1fr; gap:1rem; margin-top:1rem;}
+.lists h3{font-size:1rem; margin:0 0 .3rem;}
+.lists ol{margin:0; padding-left:1.3rem;}
+.lists li{margin:.15rem 0; font-variant-numeric:tabular-nums;}
+details{margin-top:1rem; background:var(--note-bg); border:1px solid var(--line); border-radius:12px; padding:.6rem .9rem;}
+summary{cursor:pointer; font-weight:700;}
+.tablewrap{overflow-x:auto; margin-top:.6rem;}
+table{border-collapse:collapse; width:100%; font-variant-numeric:tabular-nums; font-size:.95rem;}
+th,td{text-align:right; padding:.3rem .6rem; border-bottom:1px solid var(--line); white-space:nowrap;}
+th:first-child,td:first-child{text-align:left;}
+th{font-weight:700; color:var(--muted);}
+.charts{display:grid; gap:1.5rem 2rem; grid-template-columns:minmax(0,1fr);}
+@media (min-width:44rem){ .charts{grid-template-columns:repeat(2,minmax(0,1fr));} }
+figure{margin:0;}
+figcaption{font-weight:700; margin-bottom:.15rem;}
+figure p{margin:.1rem 0 .4rem; font-size:.92rem; color:var(--muted);}
+svg{display:block; width:100%; height:auto; overflow:visible;}
+svg .bar{fill:var(--pick);}
+svg .exp{stroke:var(--tick); stroke-width:3; stroke-linecap:round;}
+svg text{fill:var(--muted); font:12px "Atkinson Hyperlegible",system-ui,sans-serif; font-variant-numeric:tabular-nums;}
+svg .axis{stroke:var(--line); stroke-width:1;}
+.key{display:flex; gap:1rem; flex-wrap:wrap; font-size:.9rem; color:var(--muted); margin:0 0 .8rem;}
+.key span::before{content:""; display:inline-block; vertical-align:middle; margin-right:.4rem;}
+.key .k1::before{width:.9rem; height:.9rem; background:var(--pick); border-radius:3px;}
+.key .k2::before{width:1.1rem; height:0; border-top:3px solid var(--tick); border-radius:3px;}
+.note{font-size:.95rem; color:var(--muted); max-width:44rem;}
+.err{border-radius:14px; padding:.9rem 1rem; background:var(--hit-bg); color:var(--hit-ink); border:1.5px solid var(--hit-line);}
+@media (max-width:30rem){ .lists{grid-template-columns:1fr;} }
+</style>
+</head>
+<body style="--w:62rem">
+<noscript><p style="padding:1rem">This page needs JavaScript to draw its charts.</p></noscript>
+<a class="skip" href="#main">Skip to the content</a>
+<header class="site-header"><div class="site-bar"><a class="brand" href="index.html" aria-label="Lotto Max Checker, home"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="1.5" y="1.5" width="29" height="29" rx="8"/><circle cx="9" cy="10" r="2.4"/><circle cx="16" cy="10" r="2.4"/><circle cx="23" cy="10" r="2.4"/><circle cx="9" cy="17" r="2.4"/><circle cx="16" cy="17" r="2.4"/><circle cx="23" cy="17" r="2.4"/><circle cx="16" cy="24" r="2.4"/></svg><span>Lotto Max Checker</span></a><nav aria-label="Main"><a href="index.html">Checker</a><a href="stats.html" aria-current="page">Statistics</a><a href="lab.html">Lab</a><a href="about.html">About</a></nav></div></header>
+<main id="main">
+  <h1>What the draws look like</h1>
+  <p class="lede">Every Lotto Max main draw on file, set against what pure chance would produce. These charts describe the past. They can’t predict the next draw.</p>
+
+  <div class="controls">
+    <label for="period">Show</label>
+    <select id="period">
+      <option value="all">All draws</option>
+      <option value="e52">Since April 14, 2026 (numbers 1 to 52)</option>
+      <option value="e50">May 2019 to April 2026 (numbers 1 to 50)</option>
+      <option value="e49">2009 to May 2019 (numbers 1 to 49)</option>
+      <option value="l100">Last 100 draws</option>
+    </select>
+    <span id="latest">Loading the draw history…</span>
+  </div>
+  <div class="err" id="loadError" role="alert" hidden></div>
+
+  <div id="app" hidden>
+    <section aria-labelledby="h-glance" style="border-top:0; padding-top:0">
+      <h2 id="h-glance">In view</h2>
+      <dl class="glance" id="glance"></dl>
+    </section>
+
+    <section aria-labelledby="h-heat">
+      <h2 id="h-heat">How often each number came up</h2>
+      <p class="sub">Every cell is one number. Darker means it came up more than chance expects for this stretch of draws, lighter means less. If the draw is fair, the grid should look like an even mid-tone with small ups and downs, and it does.</p>
+      <div class="slipwrap">
+        <div>
+          <div class="heat" id="heat" role="group" aria-label="How often each number was drawn"></div>
+          <p class="legend"><span>fewer</span><i></i><span>more</span></p>
+        </div>
+        <div>
+          <div class="verdict" id="verdict"></div>
+          <div class="lists" id="lists"></div>
+        </div>
+      </div>
+      <details>
+        <summary>Show the numbers as a table</summary>
+        <div class="tablewrap"><table id="tbl"><thead><tr><th>Number</th><th>Drawn</th><th>Expected</th><th>Difference</th><th>Draws since last seen</th></tr></thead><tbody></tbody></table></div>
+      </details>
+    </section>
+
+    <section aria-labelledby="h-shape">
+      <h2 id="h-shape">The shape of a typical draw</h2>
+      <p class="sub">Each chart compares the real draws with thousands of simulated random draws from the same number pool. Where the bars and ticks agree, the real draws behave like random ones.</p>
+      <p class="key"><span class="k1">Real draws</span><span class="k2">What chance predicts</span></p>
+      <div class="charts" id="charts"></div>
+    </section>
+
+    <section aria-labelledby="h-gaps">
+      <h2 id="h-gaps">Streaks and gaps</h2>
+      <p class="sub" id="gapsub"></p>
+      <div class="lists" id="gaplist" style="grid-template-columns:1fr"></div>
+    </section>
+
+    <section aria-labelledby="h-back">
+      <h2 id="h-back">Does “most drawn lately” predict the next draw?</h2>
+      <p class="sub">A test you can repeat: before each draw, take the 7 numbers that came up most often in the previous 100 draws and count how many of them were actually drawn.</p>
+      <div class="verdict" id="backtest"></div>
+    </section>
+
+    <section aria-labelledby="h-rep">
+      <h2 id="h-rep">Has any exact line come up twice?</h2>
+      <div class="verdict" id="repeats"></div>
+    </section>
+  </div>
+
+  <div class="datanote">
+    <p>Data: <span id="count"></span> main draws read from draws.csv. Bonus numbers are left out of every chart.</p>
+    <p>“Expected” always means what a fair random draw gives for the number pool in use on each date: 1 to 49, then 1 to 50 from May 14, 2019, then 1 to 52 from April 14, 2026.</p>
+    <p>A number that hasn’t appeared for a while is not more likely to appear next. Each draw starts fresh.</p>
+  </div>
+</main>
+<footer class="site-footer"><div class="inner">
+  <ul class="links"><li><a href="index.html">Checker</a></li><li><a href="stats.html">Statistics</a></li><li><a href="lab.html">Lab</a></li><li><a href="about.html">About and data</a></li><li><a href="https://www.olg.ca/en/lottery/winning-numbers-results.html" target="_blank" rel="noopener">Official results (OLG)</a></li><li><a href="https://www.wclc.com/display-on/display-on-downloads/lotto-max-since-inception.htm" target="_blank" rel="noopener">WCLC history</a></li></ul>
+  <p><strong>Independent tool.</strong> Not affiliated with or endorsed by OLG, WCLC, BCLC, Atlantic Lottery, Loto-Québec or the Interprovincial Lottery Corporation. Official results always prevail; confirm any ticket with a retailer or the official app.</p>
+  <p><strong>Play responsibly.</strong> Lotteries are games of chance, and every line has the same odds. Only spend what you’re comfortable losing. In Ontario, free help is available from <a href="https://www.connexontario.ca" target="_blank" rel="noopener">ConnexOntario</a> (1-866-531-2600) and tips are at <a href="https://www.playsmart.ca" target="_blank" rel="noopener">PlaySmart</a>.</p>
+</div></footer>
+
+
+<script>
+/*LOGIC_START*/
+const POOL_50_FROM='2019-05-14', POOL_52_FROM='2026-04-14';
+const poolOf=d=>d>=POOL_52_FROM?52:(d>=POOL_50_FROM?50:49);
+let DRAWS=[];
+
+function validDate(s){
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(s)) return false;
+  const [y,m,d]=s.split('-').map(Number), t=new Date(Date.UTC(y,m-1,d));
+  return t.getUTCFullYear()===y&&t.getUTCMonth()===m-1&&t.getUTCDate()===d;
+}
+function parseCSV(text){
+  const draws=[], problems=[], dates=new Set();
+  text.split(/\r?\n/).forEach((raw,i)=>{
+    const line=raw.trim(); if(!line||line.startsWith('#')||/^date\s*,/i.test(line)) return;
+    const f=line.split(',').map(x=>x.trim());
+    if(f.length!==9||!validDate(f[0])) {problems.push(i+1); return;}
+    const n=f.slice(1).map(Number);
+    if(n.some(x=>!Number.isInteger(x))){problems.push(i+1); return;}
+    const main=n.slice(0,7).sort((a,b)=>a-b), bonus=n[7], top=poolOf(f[0]);
+    if(main.some(x=>x<1||x>top)||bonus<1||bonus>top||new Set(main).size!==7||main.includes(bonus)||dates.has(f[0])){problems.push(i+1); return;}
+    dates.add(f[0]); draws.push([f[0],...main,bonus]);
+  });
+  draws.sort((a,b)=>a[0]<b[0]?-1:1);
+  return {draws,problems};
+}
+
+/* ---- statistics helpers ---- */
+function lgamma(x){
+  const g=7,c=[0.99999999999980993,676.5203681218851,-1259.1392167224028,771.32342877765313,-176.61502916214059,12.507343278686905,-0.13857109526572012,9.9843695780195716e-6,1.5056327351493116e-7];
+  if(x<0.5) return Math.log(Math.PI/Math.sin(Math.PI*x))-lgamma(1-x);
+  x-=1; let a=c[0]; const t=x+g+0.5; for(let i=1;i<g+2;i++) a+=c[i]/(x+i);
+  return 0.5*Math.log(2*Math.PI)+(x+0.5)*Math.log(t)-t+Math.log(a);
+}
+function gammaQ(a,x){            // upper regularised incomplete gamma
+  if(x<=0) return 1;
+  if(x<a+1){
+    let ap=a,sum=1/a,del=sum;
+    for(let n=0;n<1000;n++){ap+=1; del*=x/ap; sum+=del; if(Math.abs(del)<Math.abs(sum)*1e-14) break;}
+    return 1-sum*Math.exp(-x+a*Math.log(x)-lgamma(a));
+  }
+  let b=x+1-a,c=1/1e-300,d=1/b,h=d;
+  for(let i=1;i<1000;i++){
+    const an=-i*(i-a); b+=2; d=an*d+b; if(Math.abs(d)<1e-300) d=1e-300;
+    c=b+an/c; if(Math.abs(c)<1e-300) c=1e-300; d=1/d; const del=d*c; h*=del; if(Math.abs(del-1)<1e-14) break;
+  }
+  return Math.exp(-x+a*Math.log(x)-lgamma(a))*h;
+}
+const chiP=(stat,df)=>gammaQ(df/2,stat/2);
+function rng(seed){return function(){seed|=0; seed=seed+0x6D2B79F5|0; let t=Math.imul(seed^seed>>>15,1|seed); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296;};}
+function simDraw(pool,rand,buf){            // 7 distinct numbers from 1..pool, sorted
+  for(let i=0;i<pool;i++) buf[i]=i+1;
+  for(let i=0;i<7;i++){ const j=i+Math.floor(rand()*(pool-i)); const t=buf[i]; buf[i]=buf[j]; buf[j]=t; }
+  return buf.slice(0,7).sort((a,b)=>a-b);
+}
+function shapeOf(line){
+  let sum=0,odd=0,low=0,cons=0;
+  for(let i=0;i<7;i++){ sum+=line[i]; odd+=line[i]%2; if(line[i]<=31) low++; if(i&&line[i]-line[i-1]===1) cons++; }
+  return {sum,odd,low,cons};
+}
+function pick(period){
+  if(period==='e52') return DRAWS.filter(d=>d[0]>=POOL_52_FROM);
+  if(period==='e50') return DRAWS.filter(d=>d[0]>=POOL_50_FROM&&d[0]<POOL_52_FROM);
+  if(period==='e49') return DRAWS.filter(d=>d[0]<POOL_50_FROM);
+  if(period==='l100') return DRAWS.slice(-100);
+  return DRAWS;
+}
+function countsFor(sel){
+  const obs=new Array(53).fill(0), exp=new Array(53).fill(0); let maxPool=0;
+  sel.forEach(d=>{ const p=poolOf(d[0]); maxPool=Math.max(maxPool,p); for(let j=1;j<=7;j++) obs[d[j]]++; for(let n=1;n<=p;n++) exp[n]+=7/p; });
+  return {obs,exp,maxPool};
+}
+function chiSquare(obs,exp,maxPool){
+  let stat=0,k=0;
+  for(let n=1;n<=maxPool;n++){ if(exp[n]>0){ stat+=(obs[n]-exp[n])**2/exp[n]; k++; } }
+  return {stat,df:k-1,p:chiP(stat,k-1)};
+}
+function zScores(obs,exp,maxPool){ const z=[]; for(let n=1;n<=maxPool;n++) z[n]=exp[n]>0?(obs[n]-exp[n])/Math.sqrt(exp[n]):0; return z; }
+function extremeSims(sel,maxPool,reps,seed){      // how extreme can the top/bottom number look by luck alone?
+  const rand=rng(seed), buf=new Array(60), tops=[], bots=[];
+  const exp=countsFor(sel).exp;
+  for(let r=0;r<reps;r++){
+    const o=new Array(53).fill(0);
+    for(const d of sel){ const l=simDraw(poolOf(d[0]),rand,buf); for(let i=0;i<7;i++) o[l[i]]++; }
+    let mx=-1e9,mn=1e9;
+    for(let n=1;n<=maxPool;n++){ if(exp[n]>0){ const z=(o[n]-exp[n])/Math.sqrt(exp[n]); if(z>mx) mx=z; if(z<mn) mn=z; } }
+    tops.push(mx); bots.push(mn);
+  }
+  return {tops:tops.sort((a,b)=>a-b),bots:bots.sort((a,b)=>a-b)};
+}
+function shapeDists(sel,K,seed){
+  const rand=rng(seed), buf=new Array(60);
+  const real={sum:[],odd:new Array(8).fill(0),low:new Array(8).fill(0),cons:new Array(8).fill(0)};
+  const sim={sum:[],odd:new Array(8).fill(0),low:new Array(8).fill(0),cons:new Array(8).fill(0)};
+  for(const d of sel){
+    const s=shapeOf(d.slice(1,8)); real.sum.push(s.sum); real.odd[s.odd]++; real.low[s.low]++; real.cons[s.cons]++;
+    for(let k=0;k<K;k++){ const x=shapeOf(simDraw(poolOf(d[0]),rand,buf)); sim.sum.push(x.sum); sim.odd[x.odd]++; sim.low[x.low]++; sim.cons[x.cons]++; }
+  }
+  return {real,sim,n:sel.length,K};
+}
+function lastSeen(){
+  const last=new Array(53).fill(-1);
+  DRAWS.forEach((d,i)=>{ for(let j=1;j<=7;j++) last[d[j]]=i; });
+  return last.map(i=>i<0?null:DRAWS.length-1-i);   // draws since last seen
+}
+function backtest(sel,window){
+  const idx=new Map(DRAWS.map((d,i)=>[d[0],i])); const m=[],e=[];
+  for(const d of sel){
+    const t=idx.get(d[0]); if(t<window) continue;
+    const c=new Array(53).fill(0);
+    for(let i=t-window;i<t;i++) for(let j=1;j<=7;j++) c[DRAWS[i][j]]++;
+    const order=[]; for(let n=1;n<=poolOf(d[0]);n++) order.push(n);
+    order.sort((a,b)=>c[b]-c[a]||a-b);
+    const top=new Set(order.slice(0,7)); let hit=0; for(let j=1;j<=7;j++) if(top.has(d[j])) hit++;
+    m.push(hit); e.push(49/poolOf(d[0]));
+  }
+  const n=m.length; if(!n) return null;
+  const mean=m.reduce((a,b)=>a+b,0)/n, ex=e.reduce((a,b)=>a+b,0)/n;
+  const varr=m.reduce((a,b)=>a+(b-mean)**2,0)/Math.max(1,n-1);
+  return {n,mean,ex,se:Math.sqrt(varr/n)};
+}
+const lnC=(n,k)=>lgamma(n+1)-lgamma(k+1)-lgamma(n-k+1);
+function repeatsInfo(sel){
+  const seen=new Map(); let dup=0; const dates=[];
+  sel.forEach(d=>{ const k=d.slice(1,8).join('-'); if(seen.has(k)){ dup++; dates.push(seen.get(k)+' and '+d[0]); } else seen.set(k,d[0]); });
+  const by={}; sel.forEach(d=>{ const p=poolOf(d[0]); by[p]=(by[p]||0)+1; });
+  let expPairs=0; for(const p in by){ const n=by[p]; expPairs+=n*(n-1)/2*Math.exp(-lnC(+p,7)); }
+  return {dup,dates,expPairs};
+}
+/*LOGIC_END*/
+
+const $=id=>document.getElementById(id);
+const fmtN=n=>n.toLocaleString('en-CA');
+const f1=x=>x.toFixed(1), f2=x=>x.toFixed(2);
+function fmtDate(s){const [y,m,d]=s.split('-').map(Number); return new Date(Date.UTC(y,m-1,d)).toLocaleDateString('en-CA',{year:'numeric',month:'short',day:'numeric',timeZone:'UTC'});}
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+/* ---- charts (inline SVG) ---- */
+function pairedBars(labels,realPct,expPct,opts){
+  const W=340,H=170,L=34,R=6,T=14,B=26, iw=W-L-R, ih=H-T-B, n=labels.length;
+  const max=Math.max(10,Math.ceil(Math.max(...realPct,...expPct)/10)*10);
+  const bw=iw/n, bar=Math.max(3,bw*0.62);
+  let g='';
+  for(const v of [0,max/2,max]){ const y=T+ih-(v/max)*ih; g+='<line class="axis" x1="'+L+'" x2="'+(W-R)+'" y1="'+y+'" y2="'+y+'"/><text x="'+(L-6)+'" y="'+(y+4)+'" text-anchor="end">'+Math.round(v)+'%</text>'; }
+  labels.forEach((lab,i)=>{
+    const x=L+i*bw+(bw-bar)/2, h=(realPct[i]/max)*ih, y=T+ih-h, ey=T+ih-(expPct[i]/max)*ih;
+    g+='<rect class="bar" x="'+x+'" y="'+y+'" width="'+bar+'" height="'+Math.max(h,0)+'" rx="2"/>';
+    g+='<line class="exp" x1="'+(x-2)+'" x2="'+(x+bar+2)+'" y1="'+ey+'" y2="'+ey+'"/>';
+    if(opts.showLabels!==false||i%opts.every===0) g+='<text x="'+(x+bar/2)+'" y="'+(H-8)+'" text-anchor="middle">'+esc(lab)+'</text>';
+  });
+  const aria=labels.map((l,i)=>l+': '+f1(realPct[i])+'% real, '+f1(expPct[i])+'% expected').join('; ');
+  return '<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+esc(opts.title+'. '+aria)+'">'+g+'</svg>';
+}
+function distChart(title,sub,arr,sim,n,K,maxIdx,labelFn){
+  const labels=[],real=[],exp=[]; const last=maxIdx;
+  for(let i=0;i<=last;i++){ labels.push(labelFn?labelFn(i):String(i)); real.push(arr[i]/n*100); exp.push(sim[i]/(n*K)*100); }
+  return '<figure><figcaption>'+esc(title)+'</figcaption><p>'+esc(sub)+'</p>'+pairedBars(labels,real,exp,{title:title,showLabels:true})+'</figure>';
+}
+function trimTail(a){ let m=a.length-1; while(m>0&&a[m]===0) m--; return m; }
+function sumChart(real,sim,n,K){
+  const all=real.concat(sim); const lo=Math.floor(Math.min(...all)/20)*20, hi=Math.ceil((Math.max(...all)+1)/20)*20, w=20, nb=(hi-lo)/w;
+  const rc=new Array(nb).fill(0), sc=new Array(nb).fill(0);
+  real.forEach(v=>rc[Math.min(nb-1,Math.floor((v-lo)/w))]++); sim.forEach(v=>sc[Math.min(nb-1,Math.floor((v-lo)/w))]++);
+  const labels=[],r=[],e=[]; for(let i=0;i<nb;i++){ labels.push(String(lo+i*w)); r.push(rc[i]/n*100); e.push(sc[i]/(n*K)*100); }
+  return '<figure><figcaption>Total of the seven numbers</figcaption><p>Added up, in steps of 20. Totals bunch around the middle.</p>'+pairedBars(labels,r,e,{title:'Total of the seven numbers',showLabels:false,every:2})+'</figure>';
+}
+</script>
+<script>
+let SEL=[], LAST=null;
+function render(){
+  const period=$('period').value; SEL=pick(period);
+  if(!SEL.length){ $('app').hidden=true; return; }
+  $('app').hidden=false;
+  const {obs,exp,maxPool}=countsFor(SEL), chi=chiSquare(obs,exp,maxPool), z=zScores(obs,exp,maxPool);
+  const since=lastSeen();
+
+  // at a glance
+  const lastD=DRAWS[DRAWS.length-1][0];
+  const spanTxt=fmtDate(SEL[0][0])+' to '+fmtDate(SEL[SEL.length-1][0]);
+  $('glance').innerHTML=[
+    ['Draws in view',fmtN(SEL.length)],['Period',spanTxt],['Numbers in play','1 to '+maxPool],
+    ['A given number appears about','once every '+f1(maxPool/7)+' draws']
+  ].map(([k,v])=>'<div><dt>'+esc(k)+'</dt><dd>'+esc(v)+'</dd></div>').join('');
+
+  // heat slip
+  let cells='';
+  for(let n=1;n<=maxPool;n++){
+    const ratio=exp[n]>0?obs[n]/exp[n]:1, k=Math.max(0,Math.min(1,(ratio-0.5)/1.0));
+    cells+='<div class="cell'+(k>0.55?' dark':'')+'" style="--k:'+k.toFixed(3)+'" title="Number '+n+': drawn '+obs[n]+' times, expected '+f1(exp[n])+'" aria-label="Number '+n+', drawn '+obs[n]+' times, expected '+f1(exp[n])+'"><b>'+n+'</b><small>'+obs[n]+'</small></div>';
+  }
+  $('heat').innerHTML=cells;
+
+  // verdict + extremes
+  const sims=extremeSims(SEL,maxPool,SEL.length>400?120:200,987654), R=sims.tops.length;
+  const order=[]; for(let n=1;n<=maxPool;n++) order.push(n);
+  const byZ=[...order].sort((a,b)=>z[b]-z[a]), top=byZ[0], bot=byZ[byZ.length-1];
+  const pTop=sims.tops.filter(v=>v>=z[top]).length/R, pBot=sims.bots.filter(v=>v<=z[bot]).length/R;
+  const q=a=>a[Math.floor(a.length/2)];
+  const fair=chi.p>=0.05;
+  $('verdict').className='verdict '+(fair?'fair':'odd');
+  $('verdict').innerHTML='<h3>'+(fair?'Consistent with a fair random draw':'Slightly uneven, but not a usable pattern')+'</h3>'
+    +'<p>Chi-square test across all '+maxPool+' numbers: p = '+(chi.p<0.001?'below 0.001':f2(chi.p))+'. '
+    +(fair?'Nothing here suggests some numbers are favoured.':'About 1 in 20 fair draws looks this uneven. With several charts on this page, one will sometimes cross that line by luck, and it gives no way to predict a draw.')+'</p>'
+    +'<p>Most drawn: <b>'+top+'</b> ('+obs[top]+' times, expected '+f1(exp[top])+'). A leader that far ahead showed up in '+Math.round(pTop*100)+'% of '+R+' simulated random histories of the same size, so it is '+(pTop>=0.1?'normal':'a little unusual')+'. Least drawn: <b>'+bot+'</b> ('+obs[bot]+', expected '+f1(exp[bot])+'), seen in '+Math.round(pBot*100)+'% of simulations.</p>';
+  const topList=byZ.slice(0,5), botList=byZ.slice(-5).reverse();
+  const li=n=>'<li><b>'+n+'</b> drawn '+obs[n]+' (expected '+f1(exp[n])+')</li>';
+  $('lists').innerHTML='<div><h3>Most drawn</h3><ol>'+topList.map(li).join('')+'</ol></div><div><h3>Least drawn</h3><ol>'+botList.map(li).join('')+'</ol></div>';
+  $('tbl').tBodies[0].innerHTML=order.map(n=>'<tr><td>'+n+'</td><td>'+obs[n]+'</td><td>'+f1(exp[n])+'</td><td>'+(obs[n]-exp[n]>=0?'+':'')+f1(obs[n]-exp[n])+'</td><td>'+(since[n]===null?'never':since[n])+'</td></tr>').join('');
+
+  // shape charts
+  const sd=shapeDists(SEL,SEL.length>400?20:40,13579);
+  $('charts').innerHTML=sumChart(sd.real.sum,sd.sim.sum,sd.n,sd.K)
+    +distChart('Odd numbers in a draw','How many of the seven are odd.',sd.real.odd,sd.sim.odd,sd.n,sd.K,7)
+    +distChart('Numbers 31 or lower','Many players pick birthdays. The draw doesn’t.',sd.real.low,sd.sim.low,sd.n,sd.K,7)
+    +distChart('Neighbouring pairs','Pairs like 23 and 24 in the same draw.',sd.real.cons,sd.sim.cons,sd.n,sd.K,Math.max(3,trimTail(sd.real.cons),trimTail(sd.sim.cons)));
+
+  // gaps (current, over the whole history)
+  const pool=52, gp=7/pool, typical=Math.log(pool)/-Math.log(1-gp);
+  const gl=[]; for(let n=1;n<=52;n++) if(since[n]!==null) gl.push([n,since[n]]);
+  gl.sort((a,b)=>b[1]-a[1]);
+  $('gapsub').textContent='Each number is drawn in about '+f1(gp*100)+'% of draws. Among '+pool+' numbers, the longest wait is typically around '+Math.round(typical)+' draws just by chance, so long gaps are routine and don’t mean a number is due.';
+  $('gaplist').innerHTML='<div><h3 style="font-size:1rem;margin:0 0 .3rem">Longest current waits (draws since the number last came up)</h3><ol style="margin:0;padding-left:1.3rem;font-variant-numeric:tabular-nums">'+gl.slice(0,6).map(([n,g])=>'<li><b>'+n+'</b>: '+g+' draws</li>').join('')+'</ol></div>';
+
+  // backtest
+  const bt=backtest(SEL,100);
+  if(!bt){ $('backtest').className='verdict'; $('backtest').innerHTML='<p>Not enough earlier draws in this view to run the test. Pick a longer period.</p>'; }
+  else{
+    const diff=bt.mean-bt.ex, zb=diff/bt.se, ok=Math.abs(zb)<2;
+    $('backtest').className='verdict '+(ok?'fair':'odd');
+    $('backtest').innerHTML='<h3>'+(ok?'No better than chance':'Differs from chance, but isn’t a usable edge')+'</h3>'
+      +'<p>Across '+fmtN(bt.n)+' draws, the 7 most-drawn numbers of the previous 100 draws matched on average <b>'+f2(bt.mean)+' of 7</b>. Choosing 7 numbers completely at random gives <b>'+f2(bt.ex)+'</b>. The difference is '+(Math.abs(diff)<0.005?'0.00':(diff>=0?'+':'')+f2(diff))+', and luck alone moves it by about ±'+f2(bt.se*2)+'.'
+      +(ok?'':' It falls outside that range here, but when you test many ideas some always do, and a gap this small wouldn’t change your odds.')+'</p>';
+  }
+
+  // repeats
+  const rp=repeatsInfo(SEL);
+  $('repeats').className='verdict '+(rp.dup===0?'fair':'odd');
+  $('repeats').innerHTML='<p>'+(rp.dup===0?'<b>No.</b> ':'<b>Yes: '+rp.dup+'.</b> '+esc(rp.dates.join('; '))+'. ')+'Among '+fmtN(SEL.length)+' draws, chance predicts about <b>'+(rp.expPairs<0.1?rp.expPairs.toFixed(3):f2(rp.expPairs))+'</b> repeats, because there are over 85 million possible lines. A line not coming up twice is exactly what a fair draw does, and a line that has come up gains or loses nothing for next time.</p>';
+}
+function onData(text){
+  const {draws,problems}=parseCSV(text);
+  if(!draws.length){ showError('draws.csv was found but has no valid draws.'); return; }
+  DRAWS=draws;
+  $('latest').textContent='Latest draw on file: '+fmtDate(DRAWS[DRAWS.length-1][0]);
+  $('count').textContent=fmtN(DRAWS.length)+(problems.length?' (skipped '+problems.length+' bad '+(problems.length===1?'line':'lines')+')':'');
+  $('loadError').hidden=true; render();
+}
+function showError(msg){
+  $('latest').textContent=''; $('loadError').hidden=false;
+  $('loadError').textContent=msg+' Open this page from its GitHub Pages address (ending in github.io), not by double-clicking the file.';
+}
+$('period').addEventListener('change',render);
+fetch('../draws.csv',{cache:'no-store'}).then(r=>{ if(!r.ok) throw new Error(r.status); return r.text(); }).then(onData).catch(()=>showError('draws.csv couldn’t be read.'));
+</script>
+</body>
+</html>

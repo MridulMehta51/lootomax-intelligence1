@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#14263B">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="site.css">
+<title>Lotto Max Checker: about and data</title>
+<meta name="description" content="Where the Lotto Max draw data comes from, how new draws are verified, and what this site can and cannot do.">
+<style>
+main{max-width:46rem; margin:0 auto; padding:1.5rem 1rem 1rem;}
+h1{font-size:2rem; line-height:1.12; margin:0 0 .5rem; letter-spacing:-.01em;}
+h2{font-size:1.3rem; margin:0 0 .4rem;}
+.lede{margin:0 0 1.25rem; color:var(--muted); max-width:38rem;}
+section{padding:1.25rem 0; border-top:1px solid var(--line);}
+p{margin:.5rem 0; max-width:42rem;}
+code{background:var(--note-bg); border:1px solid var(--line); border-radius:6px; padding:.05rem .35rem; font-size:.92em;}
+.tablewrap{overflow-x:auto; margin:.6rem 0;}
+table{border-collapse:collapse; width:100%; font-size:.97rem;}
+th,td{text-align:left; padding:.45rem .7rem; border-bottom:1px solid var(--line); white-space:nowrap;}
+th{color:var(--muted);}
+</style>
+</head>
+<body style="--w:46rem">
+<a class="skip" href="#main">Skip to the content</a>
+<header class="site-header"><div class="site-bar"><a class="brand" href="index.html" aria-label="Lotto Max Checker, home"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="1.5" y="1.5" width="29" height="29" rx="8"/><circle cx="9" cy="10" r="2.4"/><circle cx="16" cy="10" r="2.4"/><circle cx="23" cy="10" r="2.4"/><circle cx="9" cy="17" r="2.4"/><circle cx="16" cy="17" r="2.4"/><circle cx="23" cy="17" r="2.4"/><circle cx="16" cy="24" r="2.4"/></svg><span>Lotto Max Checker</span></a><nav aria-label="Main"><a href="index.html">Checker</a><a href="stats.html">Statistics</a><a href="lab.html">Lab</a><a href="about.html" aria-current="page">About</a></nav></div></header>
+<main id="main">
+  <h1>About this site and its data</h1>
+  <p class="lede">A small tool for checking Lotto Max lines against every main draw on file. Here’s what it does, where the numbers come from, and what it can’t do.</p>
+
+  <section aria-labelledby="h1a">
+    <h2 id="h1a">What it does</h2>
+    <p>You can check whether a line of seven numbers has ever been drawn, see how the draws compare with what chance produces, get suggestions for lines that avoid common patterns, and play with the exact odds and simulated draws in the Lab. Everything is calculated in your browser from one data file, <code>draws.csv</code>.</p>
+  </section>
+
+  <section aria-labelledby="h1b">
+    <h2 id="h1b">What it can’t do</h2>
+    <p>It can’t predict a draw or improve your odds. Draws are made by a random number generator, so past results say nothing about the next one. Since the April 14, 2026 draw, every line has a <b>1 in 133,784,560</b> chance of matching all seven numbers.</p>
+    <p>The “Suggest lines” feature has one honest purpose: it avoids birthday-heavy numbers, runs and straight sequences that many players choose, so that if a line ever won, you’d be less likely to share the prize. It does not make a win more likely.</p>
+  </section>
+
+  <section aria-labelledby="h1c">
+    <h2 id="h1c">Where the draws come from</h2>
+    <p>The history from September 25, 2009 was compiled from public results archives and spot-checked against published results, including WCLC releases and Canadian news reports. About 50 rows have been compared individually and no wrong numbers were found, but the 2019 to 2020 years are the least checked.</p>
+    <p>New draws are looked up automatically after each Tuesday and Friday draw (10:30 pm Eastern). A draw is added only when at least two independent results sites list it and every site that lists it shows exactly the same seven numbers and bonus. It must also pass basic rules: a valid number range for that date, seven different numbers, a bonus that isn’t one of them, a normal draw day, and a date not already on file. If the sites disagree, nothing is added.</p>
+    <p>OLG and WCLC publish the official results, but their pages can’t be read automatically, so the check against the official result is done by eye. The links in the footer open them.</p>
+  </section>
+
+  <section aria-labelledby="h1d">
+    <h2 id="h1d">The number pool has changed</h2>
+    <div class="tablewrap"><table>
+      <thead><tr><th>From</th><th>Numbers</th><th>Draws</th></tr></thead>
+      <tbody>
+        <tr><td>September 25, 2009</td><td>1 to 49</td><td>Fridays</td></tr>
+        <tr><td>May 14, 2019</td><td>1 to 50</td><td>Tuesdays and Fridays</td></tr>
+        <tr><td>April 14, 2026</td><td>1 to 52</td><td>Tuesdays and Fridays</td></tr>
+      </tbody></table></div>
+    <p>Because of this, a line using 50, 51 or 52 can only match draws from after those dates, and the statistics always compare against the pool in use at the time.</p>
+  </section>
+
+  <section aria-labelledby="h1e">
+    <h2 id="h1e">Privacy</h2>
+    <p>There are no accounts and no tracking or analytics scripts. Lines you type are checked in your browser and aren’t sent anywhere. The pages load a font from Google Fonts. If you connect GitHub to use the Refresh button, the token is stored only in your own browser and is sent only to GitHub.</p>
+  </section>
+
+  <section aria-labelledby="h1f">
+    <h2 id="h1f">Play responsibly</h2>
+    <p>Decide on an amount you’re comfortable spending before you play, and keep to it. If gambling is causing you or someone close to you problems, free help in Ontario is available from <a href="https://www.connexontario.ca" target="_blank" rel="noopener">ConnexOntario</a> (1-866-531-2600).</p>
+  </section>
+</main>
+<footer class="site-footer"><div class="inner">
+  <ul class="links"><li><a href="index.html">Checker</a></li><li><a href="stats.html">Statistics</a></li><li><a href="lab.html">Lab</a></li><li><a href="about.html">About and data</a></li><li><a href="https://www.olg.ca/en/lottery/winning-numbers-results.html" target="_blank" rel="noopener">Official results (OLG)</a></li><li><a href="https://www.wclc.com/display-on/display-on-downloads/lotto-max-since-inception.htm" target="_blank" rel="noopener">WCLC history</a></li></ul>
+  <p><strong>Independent tool.</strong> Not affiliated with or endorsed by OLG, WCLC, BCLC, Atlantic Lottery, Loto-Québec or the Interprovincial Lottery Corporation. Official results always prevail; confirm any ticket with a retailer or the official app.</p>
+  <p><strong>Play responsibly.</strong> Lotteries are games of chance, and every line has the same odds. Only spend what you’re comfortable losing. In Ontario, free help is available from <a href="https://www.connexontario.ca" target="_blank" rel="noopener">ConnexOntario</a> (1-866-531-2600) and tips are at <a href="https://www.playsmart.ca" target="_blank" rel="noopener">PlaySmart</a>.</p>
+</div></footer>
+</body>
+</html>
+
+
+<!-- <!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#14263B">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="site.css">
+<title>Lotto Max Checker: about and data</title>
+<meta name="description" content="Where the Lotto Max draw data comes from, how new draws are verified, and what this site can and cannot do.">
+<style>
+main{max-width:46rem; margin:0 auto; padding:1.5rem 1rem 1rem;}
+h1{font-size:2rem; line-height:1.12; margin:0 0 .5rem; letter-spacing:-.01em;}
+h2{font-size:1.3rem; margin:0 0 .4rem;}
+.lede{margin:0 0 1.25rem; color:var(--muted); max-width:38rem;}
+section{padding:1.25rem 0; border-top:1px solid var(--line);}
+p{margin:.5rem 0; max-width:42rem;}
+code{background:var(--note-bg); border:1px solid var(--line); border-radius:6px; padding:.05rem .35rem; font-size:.92em;}
+.tablewrap{overflow-x:auto; margin:.6rem 0;}
+table{border-collapse:collapse; width:100%; font-size:.97rem;}
+th,td{text-align:left; padding:.45rem .7rem; border-bottom:1px solid var(--line); white-space:nowrap;}
+th{color:var(--muted);}
+</style>
+</head>
+<body style="--w:46rem">
+<a class="skip" href="#main">Skip to the content</a>
+<header class="site-header"><div class="site-bar"><a class="brand" href="index.html" aria-label="Lotto Max Checker, home"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="1.5" y="1.5" width="29" height="29" rx="8"/><circle cx="9" cy="10" r="2.4"/><circle cx="16" cy="10" r="2.4"/><circle cx="23" cy="10" r="2.4"/><circle cx="9" cy="17" r="2.4"/><circle cx="16" cy="17" r="2.4"/><circle cx="23" cy="17" r="2.4"/><circle cx="16" cy="24" r="2.4"/></svg><span>Lotto Max Checker</span></a><nav aria-label="Main"><a href="index.html">Checker</a><a href="stats.html">Statistics</a><a href="about.html" aria-current="page">About</a></nav></div></header>
+<main id="main">
+  <h1>About this site and its data</h1>
+  <p class="lede">A small tool for checking Lotto Max lines against every main draw on file. Here’s what it does, where the numbers come from, and what it can’t do.</p>
+
+  <section aria-labelledby="h1a">
+    <h2 id="h1a">What it does</h2>
+    <p>You can check whether a line of seven numbers has ever been drawn, see how the draws compare with what chance produces, and get suggestions for lines that avoid common patterns. Everything is calculated in your browser from one data file, <code>draws.csv</code>.</p>
+  </section>
+
+  <section aria-labelledby="h1b">
+    <h2 id="h1b">What it can’t do</h2>
+    <p>It can’t predict a draw or improve your odds. Draws are made by a random number generator, so past results say nothing about the next one. Since the April 14, 2026 draw, every line has a <b>1 in 133,784,560</b> chance of matching all seven numbers.</p>
+    <p>The “Suggest lines” feature has one honest purpose: it avoids birthday-heavy numbers, runs and straight sequences that many players choose, so that if a line ever won, you’d be less likely to share the prize. It does not make a win more likely.</p>
+  </section>
+
+  <section aria-labelledby="h1c">
+    <h2 id="h1c">Where the draws come from</h2>
+    <p>The history from September 25, 2009 was compiled from public results archives and spot-checked against published results, including WCLC releases and Canadian news reports. About 50 rows have been compared individually and no wrong numbers were found, but the 2019 to 2020 years are the least checked.</p>
+    <p>New draws are looked up automatically after each Tuesday and Friday draw (10:30 pm Eastern). A draw is added only when at least two independent results sites list it and every site that lists it shows exactly the same seven numbers and bonus. It must also pass basic rules: a valid number range for that date, seven different numbers, a bonus that isn’t one of them, a normal draw day, and a date not already on file. If the sites disagree, nothing is added.</p>
+    <p>OLG and WCLC publish the official results, but their pages can’t be read automatically, so the check against the official result is done by eye. The links in the footer open them.</p>
+  </section>
+
+  <section aria-labelledby="h1d">
+    <h2 id="h1d">The number pool has changed</h2>
+    <div class="tablewrap"><table>
+      <thead><tr><th>From</th><th>Numbers</th><th>Draws</th></tr></thead>
+      <tbody>
+        <tr><td>September 25, 2009</td><td>1 to 49</td><td>Fridays</td></tr>
+        <tr><td>May 14, 2019</td><td>1 to 50</td><td>Tuesdays and Fridays</td></tr>
+        <tr><td>April 14, 2026</td><td>1 to 52</td><td>Tuesdays and Fridays</td></tr>
+      </tbody></table></div>
+    <p>Because of this, a line using 50, 51 or 52 can only match draws from after those dates, and the statistics always compare against the pool in use at the time.</p>
+  </section>
+
+  <section aria-labelledby="h1e">
+    <h2 id="h1e">Privacy</h2>
+    <p>There are no accounts and no tracking or analytics scripts. Lines you type are checked in your browser and aren’t sent anywhere. The pages load a font from Google Fonts. If you connect GitHub to use the Refresh button, the token is stored only in your own browser and is sent only to GitHub.</p>
+  </section>
+
+  <section aria-labelledby="h1f">
+    <h2 id="h1f">Play responsibly</h2>
+    <p>Decide on an amount you’re comfortable spending before you play, and keep to it. If gambling is causing you or someone close to you problems, free help in Ontario is available from <a href="https://www.connexontario.ca" target="_blank" rel="noopener">ConnexOntario</a> (1-866-531-2600).</p>
+  </section>
+</main>
+<footer class="site-footer"><div class="inner">
+  <ul class="links"><li><a href="index.html">Checker</a></li><li><a href="stats.html">Statistics</a></li><li><a href="about.html">About and data</a></li><li><a href="https://www.olg.ca/en/lottery/winning-numbers-results.html" target="_blank" rel="noopener">Official results (OLG)</a></li><li><a href="https://www.wclc.com/display-on/display-on-downloads/lotto-max-since-inception.htm" target="_blank" rel="noopener">WCLC history</a></li></ul>
+  <p><strong>Independent tool.</strong> Not affiliated with or endorsed by OLG, WCLC, BCLC, Atlantic Lottery, Loto-Québec or the Interprovincial Lottery Corporation. Official results always prevail; confirm any ticket with a retailer or the official app.</p>
+  <p><strong>Play responsibly.</strong> Lotteries are games of chance, and every line has the same odds. Only spend what you’re comfortable losing. In Ontario, free help is available from <a href="https://www.connexontario.ca" target="_blank" rel="noopener">ConnexOntario</a> (1-866-531-2600) and tips are at <a href="https://www.playsmart.ca" target="_blank" rel="noopener">PlaySmart</a>.</p>
+</div></footer>
+</body>
+</html> -->

@@ -1,0 +1,2599 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#14263B">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="site.css">
+<title>Lotto Max Checker: has this line won before?</title>
+<meta name="description" content="Check whether a Lotto Max line has ever been drawn, see how the draws compare with chance, and get spread-out line suggestions.">
+<style>
+main{max-width:34rem; margin:0 auto; padding:1.5rem 1rem 1rem;}
+.latest{background:var(--card); border:1px solid var(--line); border-radius:14px; padding:1rem 1rem .9rem; margin:0 0 1.25rem;}
+.latest-head{display:flex; justify-content:space-between; align-items:baseline; gap:.25rem .75rem; flex-wrap:wrap; margin-bottom:.7rem;}
+.latest h2{margin:0; font-size:1.1rem;}
+.latest .date{color:var(--muted); font-size:.97rem;}
+.balls{display:flex; align-items:center; flex-wrap:wrap; gap:.4rem;}
+.ball{width:clamp(1.75rem,7.4vw,2.6rem); height:clamp(1.75rem,7.4vw,2.6rem); border-radius:50%; display:grid; place-items:center; background:var(--pick); color:var(--pick-ink); font-weight:700; font-variant-numeric:tabular-nums; font-size:clamp(.85rem,3.4vw,1.1rem);}
+.bonusgrp{display:inline-flex; align-items:center; gap:.4rem;}
+.ball.bonus{background:transparent; color:var(--ink); border:2.5px solid var(--tick);}
+.balls .plus{color:var(--muted); font-weight:700;}
+.latest .auto{margin:.8rem 0 .6rem; font-size:.93rem; color:var(--muted);}
+.datanote{margin-top:2rem; font-size:.9rem; color:var(--muted);}
+.datanote p{margin:.4rem 0 0;}
+h1{font-size:1.9rem; line-height:1.15; margin:0 0 .5rem; font-weight:700; letter-spacing:-.01em;}
+.lede{margin:0 0 1.5rem; color:var(--muted); max-width:30rem;}
+.slip{background:var(--card); border:1px solid var(--line); border-radius:14px; padding:1rem;}
+.line-row{display:flex; align-items:center; gap:.5rem; margin-bottom:1rem;}
+.slots{display:grid; grid-template-columns:repeat(7,1fr); gap:.35rem; flex:1;}
+.slot{
+  height:2.6rem; border-radius:8px; border:1.5px dashed var(--line);
+  display:flex; align-items:center; justify-content:center; font-weight:700; font-size:1.1rem;
+  font-variant-numeric:tabular-nums;
+}
+.slot.filled{border-style:solid; border-color:var(--pick); background:var(--pick); color:var(--pick-ink);}
+.grid{display:grid; grid-template-columns:repeat(7,1fr); gap:.45rem;}
+.num{
+  appearance:none; font:inherit; font-weight:700; font-variant-numeric:tabular-nums;
+  min-height:2.75rem; border-radius:999px; border:1.5px solid var(--line);
+  background:transparent; color:var(--ink); cursor:pointer; padding:0;
+  transition:background-color .12s, color .12s, border-color .12s;
+}
+.num:hover{border-color:var(--ink);}
+.num[aria-pressed="true"]{background:var(--pick); border-color:var(--pick); color:var(--pick-ink);}
+.num:focus-visible,.btn:focus-visible,textarea:focus-visible{outline:3px solid var(--focus); outline-offset:2px;}
+.btn{
+  font:inherit; font-weight:700; border:1.5px solid var(--ink); background:transparent; color:var(--ink);
+  border-radius:10px; padding:.55rem .9rem; min-height:2.75rem; cursor:pointer;
+}
+.btn:hover{background:var(--ink); color:var(--card);}
+.btn.primary{background:var(--ink); color:var(--card);}
+.btn.primary:hover{opacity:.9;}
+.hint{margin:.75rem 0 0; font-size:.95rem; color:var(--muted);}
+#result{margin-top:1.25rem;}
+.verdict{border-radius:14px; padding:1rem 1.1rem; border:1.5px solid var(--line); background:var(--card);}
+.verdict h2{margin:0 0 .25rem; font-size:1.35rem; line-height:1.25;}
+.verdict p{margin:.25rem 0 0;}
+.verdict.hit{background:var(--hit-bg); color:var(--hit-ink); border-color:var(--hit-line);}
+.verdict.clear{background:var(--clear-bg); color:var(--clear-ink); border-color:var(--clear-line);}
+.verdict.wait{color:var(--muted);}
+.detail{margin-top:.9rem; background:var(--note-bg); border:1px solid var(--line); border-radius:12px; padding:.9rem 1rem; font-size:.97rem;}
+.detail h3{margin:0 0 .5rem; font-size:1rem;}
+.detail p{margin:.35rem 0 0;}
+.bars{display:grid; grid-template-columns:auto 1fr auto; gap:.3rem .6rem; align-items:center; margin-top:.5rem;}
+.bar{height:.6rem; border-radius:999px; background:var(--line); overflow:hidden;}
+.bar i{display:block; height:100%; background:var(--ink); border-radius:999px;}
+.mono{font-variant-numeric:tabular-nums;}
+section.many{margin-top:2rem;}
+section.many h2{font-size:1.25rem; margin:0 0 .25rem;}
+textarea{
+  width:100%; min-height:7.5rem; font:inherit; font-variant-numeric:tabular-nums; color:var(--ink);
+  background:var(--card); border:1.5px solid var(--line); border-radius:12px; padding:.7rem .8rem; resize:vertical;
+}
+.actions{display:flex; gap:.5rem; margin-top:.6rem;}
+.rows{list-style:none; margin:1rem 0 0; padding:0; display:grid; gap:.5rem;}
+.rows li{border:1.5px solid var(--line); border-radius:12px; padding:.6rem .8rem; background:var(--card);}
+.rows li.hit{background:var(--hit-bg); color:var(--hit-ink); border-color:var(--hit-line);}
+.rows li.clear{background:var(--clear-bg); color:var(--clear-ink); border-color:var(--clear-line);}
+.rows b{font-variant-numeric:tabular-nums;}
+#dataWarn{margin-top:1.25rem;} #dataWarn h2{margin:0 0 .25rem; font-size:1.15rem;} #dataWarn ul{margin:.25rem 0 0; padding-left:1.2rem;} #dataWarn[hidden]{display:none;}
+section.conn{margin-top:2rem;}
+.field{display:grid; grid-template-columns:minmax(0,1fr); gap:.25rem; margin:.6rem 0;}
+.field label{font-weight:700; font-size:.97rem;}
+.field input{box-sizing:border-box; font:inherit; color:var(--ink); background:var(--card); border:1.5px solid var(--line); border-radius:10px; padding:.6rem .7rem; min-height:2.75rem; width:100%; font-variant-numeric:tabular-nums;}
+.field input:focus-visible{outline:3px solid var(--focus); outline-offset:2px;}
+.refresh{margin:0;}
+#refreshStatus{margin:.6rem 0 0;}
+.connline{margin:.5rem 0 0; font-size:.95rem; color:var(--muted);}
+.linkbtn{appearance:none; background:none; border:0; padding:.35rem 0; font:inherit; font-weight:700; color:var(--ink); text-decoration:underline; cursor:pointer;}
+.linkbtn:focus-visible{outline:3px solid var(--focus); outline-offset:2px;}
+#connMsg{margin:.6rem 0 0; font-weight:700;}
+#refreshStatus .verdict{padding:.7rem .9rem;}
+#refreshStatus h3{margin:0 0 .2rem; font-size:1.05rem;}
+#refreshStatus a{color:inherit; font-weight:700;}
+
+details.connect{margin-top:1rem; background:var(--note-bg); border:1px solid var(--line); border-radius:12px; padding:.7rem .9rem;}
+details.connect summary{cursor:pointer; font-weight:700;}
+details.connect summary:focus-visible{outline:3px solid var(--focus); outline-offset:2px;}
+details.connect ol{padding-left:1.2rem; margin:.6rem 0;}
+details.connect li{margin:.25rem 0;}
+details.connect a{color:var(--ink);}
+section.suggest{margin-top:2rem;}
+section.suggest h2{font-size:1.25rem; margin:0 0 .25rem;}
+.opt{display:flex; gap:.6rem; align-items:flex-start; margin:.5rem 0; font-size:.98rem;}
+.opt input{width:1.25rem; height:1.25rem; margin-top:.15rem; accent-color:var(--pick);}
+select{font:inherit; color:var(--ink); background:var(--card); border:1.5px solid var(--ink); border-radius:10px; padding:.5rem .6rem; min-height:2.75rem;}
+select:focus-visible{outline:3px solid var(--focus); outline-offset:2px;}
+.rows li .use{margin-top:.4rem; min-height:2.4rem; padding:.3rem .7rem; font-size:.95rem;}
+.learned{font-size:.92rem; color:var(--muted); margin:.5rem 0 0;}
+@media (prefers-reduced-motion: reduce){.num{transition:none;}}
+</style>
+</head>
+<body style="--w:34rem">
+<noscript><p style="padding:1rem">This page needs JavaScript to check lines.</p></noscript>
+<a class="skip" href="#main">Skip to the content</a>
+<header class="site-header"><div class="site-bar"><a class="brand" href="index.html" aria-label="Lotto Max Checker, home"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="1.5" y="1.5" width="29" height="29" rx="8"/><circle cx="9" cy="10" r="2.4"/><circle cx="16" cy="10" r="2.4"/><circle cx="23" cy="10" r="2.4"/><circle cx="9" cy="17" r="2.4"/><circle cx="16" cy="17" r="2.4"/><circle cx="23" cy="17" r="2.4"/><circle cx="16" cy="24" r="2.4"/></svg><span>Lotto Max Checker</span></a><nav aria-label="Main"><a href="index.html" aria-current="page">Checker</a><a href="stats.html">Statistics</a><a href="lab.html">Lab</a><a href="about.html">About</a></nav></div></header>
+<main id="main">
+  <h1>Has this line won before?</h1>
+  <p class="lede">Tap seven numbers from 1 to 52. We compare your line with every Lotto Max main draw on file.</p>
+  
+  <section class="latest" aria-labelledby="h-latest">
+    <div class="latest-head"><h2 id="h-latest">Latest draw</h2><span class="date" id="latestTop">Loading the draw history…</span></div>
+    <div class="balls" id="latestBalls" role="img" aria-label="Loading the latest draw"></div>
+    <p class="auto">New draws are checked for automatically after every Tuesday and Friday draw.</p>
+    <div class="refresh"><button class="btn" id="refreshBtn" type="button">Refresh draws</button></div>
+    <p class="connline"><span id="connLineText"></span> <button type="button" class="linkbtn" id="openConnect">Connect GitHub</button></p>
+    <div id="refreshStatus" aria-live="polite"></div>
+  </section>
+
+  <div class="slip">
+    <div class="line-row">
+      <div class="slots" id="slots" aria-label="Your line"></div>
+      <button class="btn" id="clear" type="button">Clear</button>
+    </div>
+    <div class="grid" id="grid" role="group" aria-label="Numbers 1 to 52"></div>
+    <p class="hint" id="hint">Pick 7 numbers.</p>
+  </div>
+
+  <div class="verdict hit" id="dataWarn" role="alert" hidden></div>
+
+  <div id="result" aria-live="polite"><div class="verdict wait"><h2>Loading the draw history</h2></div></div>
+
+  <section class="suggest">
+    <h2>Suggest lines</h2>
+    <p class="hint" style="margin-top:0">Builds lines that look like typical draws, using the total, odd/even mix and spread learned from the past draws. Every line skips combinations that were already drawn. This is not a prediction: every line has the same 1 in 133,784,560 chance.</p>
+    <label class="opt"><input type="checkbox" id="optSpread" checked><span>Avoid birthday-heavy lines (at least 3 numbers above 31), so you’re less likely to share a prize</span></label>
+    <label class="opt"><input type="checkbox" id="optFreq"><span>Lean toward numbers drawn more often (no proven benefit)</span></label>
+    <div class="actions">
+      <select id="howMany" aria-label="How many lines"><option value="3">3 lines</option><option value="5" selected>5 lines</option><option value="10">10 lines</option></select>
+      <button class="btn primary" id="suggest" type="button" disabled>Suggest lines</button>
+    </div>
+    <p class="learned" id="learned"></p>
+    <ul class="rows" id="sugg"></ul>
+  </section>
+
+  <section class="many">
+    <h2>Check several lines at once</h2>
+    <p class="hint" style="margin-top:0">Put one line on each row. Separate the numbers with spaces, commas or dashes, in any order.</p>
+    <textarea id="many" spellcheck="false" placeholder="7 12 19 33 41 45 50&#10;3, 9, 14, 22, 36, 40, 52"></textarea>
+    <div class="actions"><button class="btn primary" id="checkMany" type="button">Check lines</button><button class="btn" id="clearMany" type="button">Clear</button></div>
+    <ul class="rows" id="rows"></ul>
+  </section>
+
+  <section class="conn">
+    <details class="connect" id="connect">
+      <summary>Connect GitHub so Refresh draws can fetch new results (one time per device)</summary>
+      <p id="connStatus" class="hint"></p>
+      <ol>
+        <li>Open <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">GitHub’s new token page</a> and sign in.</li>
+        <li>Name it “Lotto checker”, pick an expiry date, and under <b>Repository access</b> choose <b>Only select repositories</b>, then your lotto repository.</li>
+        <li>Under <b>Permissions</b>, then <b>Repository permissions</b>, set <b>Actions</b> to <b>Read and write</b> and <b>Contents</b> to <b>Read-only</b>. Leave everything else off.</li>
+        <li>Click <b>Generate token</b>, copy it, and paste it below.</li>
+      </ol>
+      <div class="field"><label for="connRepo">Repository (owner/name)</label><input id="connRepo" type="text" autocomplete="off" spellcheck="false" placeholder="yourname/lotto-checker"></div>
+      <div class="field"><label for="connToken">Paste your token here</label><input id="connToken" type="password" autocomplete="off" spellcheck="false" placeholder="github_pat_…"></div>
+      <div class="actions"><button class="btn primary" id="connSave" type="button">Save on this device</button><button class="btn" id="connRemove" type="button">Remove token</button></div>
+      <p id="connMsg" role="status" aria-live="polite"></p>
+      <p class="hint">The Refresh draws button at the top uses whatever token is saved here. Use the same web address and browser each time, because the token is saved per address and per browser (a private window forgets it).</p>
+      <label class="opt"><input type="checkbox" id="refreshOfficial"><span>When refreshing, also compare with the official WCLC page when it can be read. (It currently blocks automated reading, so this has no effect.)</span></label>
+      <p class="hint">The token is stored only in this browser on this device. Anyone who has it can change files in that one repository, so keep it private and don’t paste it anywhere else.</p>
+    </details>
+  </section>
+
+  <div class="datanote">
+    <p>History: <span id="count"></span> main draws, <span id="range"></span>. Latest draw on file: <span id="latest"></span>. Bonus numbers don’t count toward a match.</p>
+    <p>The numbers were compiled from public archives and spot-checked against published results. For a ticket you hold, confirm with OLG.</p>
+    <p>A line that was drawn before is no more or less likely to come up again. Every draw is independent.</p>
+  </div>
+</main>
+<footer class="site-footer"><div class="inner">
+  <ul class="links"><li><a href="index.html">Checker</a></li><li><a href="stats.html">Statistics</a></li><li><a href="lab.html">Lab</a></li><li><a href="about.html">About and data</a></li><li><a href="https://www.olg.ca/en/lottery/winning-numbers-results.html" target="_blank" rel="noopener">Official results (OLG)</a></li><li><a href="https://www.wclc.com/display-on/display-on-downloads/lotto-max-since-inception.htm" target="_blank" rel="noopener">WCLC history</a></li></ul>
+  <p><strong>Independent tool.</strong> Not affiliated with or endorsed by OLG, WCLC, BCLC, Atlantic Lottery, Loto-Québec or the Interprovincial Lottery Corporation. Official results always prevail; confirm any ticket with a retailer or the official app.</p>
+  <p><strong>Play responsibly.</strong> Lotteries are games of chance, and every line has the same odds. Only spend what you’re comfortable losing. In Ontario, free help is available from <a href="https://www.connexontario.ca" target="_blank" rel="noopener">ConnexOntario</a> (1-866-531-2600) and tips are at <a href="https://www.playsmart.ca" target="_blank" rel="noopener">PlaySmart</a>.</p>
+</div></footer>
+
+
+<script>
+let DRAWS=[];
+/*LOGIC_START*/
+const MAXN=52, PICKS=7;
+const POOL_50_FROM='2019-05-14', POOL_52_FROM='2026-04-14';
+const byKey=new Map();
+function setDraws(arr){
+  DRAWS=arr; byKey.clear();
+  DRAWS.forEach((d,i)=>{ const k=d.slice(1,8).join('-'); if(!byKey.has(k)) byKey.set(k,[]); byKey.get(k).push(i); });
+}
+function validDate(s){
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(s)) return false;
+  const [y,m,d]=s.split('-').map(Number), t=new Date(Date.UTC(y,m-1,d));
+  return t.getUTCFullYear()===y&&t.getUTCMonth()===m-1&&t.getUTCDate()===d;
+}
+function parseCSV(text){
+  const draws=[], problems=[], dates=new Set();
+  text.split(/\r?\n/).forEach((raw,i)=>{
+    const line=raw.trim(); if(!line||line.startsWith('#')||/^date\s*,/i.test(line)) return;
+    const where='Line '+(i+1)+' ('+line.slice(0,40)+')';
+    const f=line.split(',').map(x=>x.trim());
+    if(f.length!==9){problems.push(where+': expected 9 values (date, seven numbers, bonus) but found '+f.length+'.'); return;}
+    if(!validDate(f[0])){problems.push(where+': the date must look like 2026-12-01.'); return;}
+    const n=f.slice(1).map(Number);
+    if(n.some(x=>!Number.isInteger(x))){problems.push(where+': every number must be a whole number.'); return;}
+    const main=n.slice(0,7).sort((a,b)=>a-b), bonus=n[7];
+    const top=f[0]>=POOL_52_FROM?52:(f[0]>=POOL_50_FROM?50:49);
+    if(main.some(x=>x<1||x>top)||bonus<1||bonus>top){problems.push(where+': numbers must be between 1 and '+top+' for a draw on that date.'); return;}
+    if(new Set(main).size!==7){problems.push(where+': the seven main numbers must all be different.'); return;}
+    if(main.includes(bonus)){problems.push(where+': the bonus can’t be one of the seven main numbers.'); return;}
+    if(dates.has(f[0])){problems.push(where+': that date is already listed.'); return;}
+    dates.add(f[0]); draws.push([f[0],...main,bonus]);
+  });
+  draws.sort((a,b)=>a[0]<b[0]?-1:1);
+  return {draws,problems};
+}
+function fmtDate(s){
+  const [y,m,d]=s.split('-').map(Number);
+  return new Date(Date.UTC(y,m-1,d)).toLocaleDateString('en-CA',{weekday:'short',year:'numeric',month:'short',day:'numeric',timeZone:'UTC'});
+}
+function validate(nums){
+  if(nums.length!==PICKS) return 'Use exactly seven numbers.';
+  if(nums.some(n=>!Number.isInteger(n)||n<1||n>MAXN)) return 'Numbers must be between 1 and 52.';
+  if(new Set(nums).size!==PICKS) return 'Each number can only appear once.';
+  return null;
+}
+function analyze(nums){
+  const line=[...nums].sort((a,b)=>a-b);
+  const sel=new Set(line);
+  const exact=(byKey.get(line.join('-'))||[]).map(i=>DRAWS[i]);
+  const dist=new Array(PICKS+1).fill(0);
+  let best=-1, bestDraws=[];
+  DRAWS.forEach(d=>{
+    let c=0; for(let j=1;j<=PICKS;j++) if(sel.has(d[j])) c++;
+    dist[c]++;
+    if(c>best){best=c;bestDraws=[d];} else if(c===best){bestDraws.push(d);}
+  });
+  const mx=line[PICKS-1];
+  const since=mx>=51?POOL_52_FROM:(mx===50?POOL_50_FROM:null);
+  const eligible=since?DRAWS.filter(d=>d[0]>=since).length:DRAWS.length;
+  return {line,exact,dist,best,bestDraws,since,eligible,mx};
+}
+function parseLine(text){
+  const m=text.match(/\d+/g)||[];
+  return m.map(Number);
+}
+
+function pct(arr,p){const a=[...arr].sort((x,y)=>x-y); return a[Math.min(a.length-1,Math.max(0,Math.round(p*(a.length-1))))];}
+function shapeOf(line,scale){
+  const sum=line.reduce((a,b)=>a+b,0)*scale;
+  const odd=line.filter(n=>n%2).length;
+  let cons=0; for(let i=1;i<line.length;i++) if(line[i]-line[i-1]===1) cons++;
+  const dec={}; line.forEach(n=>{const k=Math.floor(n/10); dec[k]=(dec[k]||0)+1;});
+  return {sum,odd,cons,maxDec:Math.max(...Object.values(dec))};
+}
+function learnShape(){
+  const era=DRAWS.filter(d=>d[0]>=POOL_50_FROM&&d[0]<POOL_52_FROM);
+  const scale=53/51; // mean of 7 numbers from 1-52 vs 1-50
+  const sh=era.map(d=>shapeOf(d.slice(1,8),scale));
+  const oddShare=new Array(8).fill(0); sh.forEach(x=>oddShare[x.odd]++);
+  const oddOK=new Set(); oddShare.forEach((c,k)=>{ if(c/sh.length>=0.05) oddOK.add(k); });
+  const freq=new Array(MAXN+1).fill(0); era.forEach(d=>{for(let j=1;j<=7;j++) freq[d[j]]++;});
+  const mean=freq.slice(1,51).reduce((a,b)=>a+b,0)/50;
+  return {
+    n:era.length, sumLo:Math.round(pct(sh.map(x=>x.sum),.05)), sumHi:Math.round(pct(sh.map(x=>x.sum),.95)),
+    oddOK, consMax:pct(sh.map(x=>x.cons),.95), decMax:pct(sh.map(x=>x.maxDec),.95),
+    weight:n=>n>50?1:0.8+0.2*(freq[n]/mean)   // heavily shrunk toward equal
+  };
+}
+function pickWeighted(weights){
+  const pool=[]; for(let n=1;n<=MAXN;n++) pool.push(n);
+  const out=[];
+  for(let k=0;k<PICKS;k++){
+    let tot=0; pool.forEach(n=>tot+=weights[n]);
+    let r=Math.random()*tot, idx=0;
+    for(;idx<pool.length;idx++){ r-=weights[pool[idx]]; if(r<=0) break; }
+    out.push(pool.splice(Math.min(idx,pool.length-1),1)[0]);
+  }
+  return out.sort((a,b)=>a-b);
+}
+function makeLines(count,opts,shape){
+  const w={}; for(let n=1;n<=MAXN;n++) w[n]=opts.freq?shape.weight(n):1;
+  const made=[], seen=new Set(); let tries=0;
+  while(made.length<count && tries<200000){
+    tries++;
+    const line=pickWeighted(w), key=line.join('-');
+    if(seen.has(key)||byKey.has(key)) continue;
+    const x=shapeOf(line,1);
+    if(x.sum<shape.sumLo||x.sum>shape.sumHi) continue;
+    if(!shape.oddOK.has(x.odd)||x.cons>shape.consMax||x.maxDec>shape.decMax) continue;
+    if(opts.spread && line.filter(n=>n>31).length<3) continue;
+    seen.add(key); made.push(line);
+  }
+  return made;
+}
+
+/*LOGIC_END*/
+
+const $=id=>document.getElementById(id);
+const selected=new Set();
+
+const grid=$('grid'), slots=$('slots');
+for(let n=1;n<=MAXN;n++){
+  const b=document.createElement('button');
+  b.type='button'; b.className='num'; b.textContent=n; b.setAttribute('aria-pressed','false'); b.setAttribute('aria-label','Number '+n);
+  b.addEventListener('click',()=>toggle(n,b));
+  grid.appendChild(b);
+}
+for(let i=0;i<PICKS;i++){const s=document.createElement('div'); s.className='slot'; slots.appendChild(s);}
+
+function toggle(n,btn){
+  if(selected.has(n)){selected.delete(n);}
+  else{
+    if(selected.size>=PICKS){ $('hint').textContent='You already have seven. Tap a selected number to remove it.'; return; }
+    selected.add(n);
+  }
+  refresh();
+}
+function refresh(){
+  const arr=[...selected].sort((a,b)=>a-b);
+  [...slots.children].forEach((s,i)=>{ s.textContent=arr[i]??''; s.classList.toggle('filled',arr[i]!==undefined); });
+  [...grid.children].forEach((b,i)=>b.setAttribute('aria-pressed',selected.has(i+1)?'true':'false'));
+  const left=PICKS-arr.length;
+  $('hint').textContent=left>0?('Pick '+left+' more '+(left===1?'number.':'numbers.')):'Seven numbers picked. Tap one to swap it.';
+  render(arr);
+}
+function datesList(ds){
+  return ds.map(d=>fmtDate(d[0])+' (bonus '+d[8]+')').join('; ');
+}
+function render(arr){
+  const r=$('result');
+  if(!DRAWS.length){ r.innerHTML='<div class="verdict wait"><h2>Loading the draw history</h2></div>'; return; }
+  if(arr.length<PICKS){
+    r.innerHTML='<div class="verdict wait"><h2>Waiting for your line</h2><p>The answer shows up as soon as you pick the seventh number.</p></div>';
+    return;
+  }
+  const a=analyze(arr);
+  let html='';
+  if(a.exact.length){
+    html+='<div class="verdict hit"><h2>Yes, this line has been drawn before</h2><p>'+(a.exact.length>1?'It came up on:':'It came up on')+' <b>'+datesList(a.exact)+'</b>.</p></div>';
+  }else{
+    html+='<div class="verdict clear"><h2>No, this line has never been drawn</h2><p>None of the '+DRAWS.length.toLocaleString('en-CA')+' draws on file used exactly these seven numbers.</p></div>';
+  }
+  html+='<div class="detail"><h3>How close has it come?</h3>';
+  const bd=a.bestDraws[a.bestDraws.length-1];
+  if(a.best<PICKS){
+    html+='<p>The closest past draw matched <b>'+a.best+' of 7</b>: '+fmtDate(bd[0])+' ('+bd.slice(1,8).join(', ')+')'+(a.bestDraws.length>1?'. '+(a.bestDraws.length-1)+' other '+(a.bestDraws.length===2?'draw':'draws')+' also matched '+a.best+'.':'.')+'</p>';
+  }
+  const max=Math.max(...a.dist.slice(3));
+  html+='<div class="bars" aria-label="Past draws by number of matches">';
+  for(let k=PICKS;k>=3;k--){
+    const w=max?Math.round(a.dist[k]/max*100):0;
+    html+='<span class="mono">'+k+' of 7</span><span class="bar"><i style="width:'+w+'%"></i></span><span class="mono">'+a.dist[k]+'</span>';
+  }
+  html+='</div>';
+  if(a.since){
+    const lim=a.since===POOL_52_FROM?'51 and 52 have only been in play since April 14, 2026':'50 has only been in play since May 14, 2019';
+    html+='<p>Your line includes '+a.mx+'. '+lim+', so only '+a.eligible+' of '+DRAWS.length.toLocaleString('en-CA')+' draws could have matched it.</p>';
+  }
+  html+='<p><a href="lab.html#'+a.line.join('-')+'">Replay this line in the Lab</a></p></div>';
+  r.innerHTML=html;
+}
+$('clear').addEventListener('click',()=>{selected.clear(); refresh();});
+
+
+let SHAPE=null;
+function setLearned(){ $('learned').textContent='Learned from '+SHAPE.n+' draws: line total '+SHAPE.sumLo+' to '+SHAPE.sumHi+', '+[...SHAPE.oddOK].sort((a,b)=>a-b).join(', ')+' odd numbers, at most '+SHAPE.consMax+' consecutive pairs.'; }
+$('suggest').addEventListener('click',()=>{
+  const lines=makeLines(Number($('howMany').value),{spread:$('optSpread').checked,freq:$('optFreq').checked},SHAPE);
+  $('sugg').innerHTML=lines.map(l=>'<li class="clear" data-line="'+l.join(' ')+'"><b>'+l.join(' ')+'</b><br>Not drawn before.<br><button class="btn use" type="button">Load into checker</button></li>').join('');
+});
+$('sugg').addEventListener('click',e=>{
+  const btn=e.target.closest('.use'); if(!btn) return;
+  selected.clear(); btn.closest('li').dataset.line.split(' ').forEach(n=>selected.add(Number(n)));
+  refresh(); window.scrollTo({top:0,behavior:'smooth'});
+});
+
+function esc(t){return t.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
+function onData(text){
+  const {draws,problems}=parseCSV(text);
+  if(!draws.length){ showLoadError('draws.csv was found but has no valid draws.'); return; }
+  setDraws(draws); SHAPE=learnShape(); setLearned();
+  $('range').textContent=fmtDate(DRAWS[0][0])+' to '+fmtDate(DRAWS[DRAWS.length-1][0]);
+  $('count').textContent=DRAWS.length.toLocaleString('en-CA');
+  $('latest').textContent=fmtDate(DRAWS[DRAWS.length-1][0]);
+  const ld=DRAWS[DRAWS.length-1];
+  $('latestTop').textContent=fmtDate(ld[0]);
+  $('latestBalls').innerHTML=ld.slice(1,8).map(n=>'<span class="ball">'+n+'</span>').join('')+'<span class="bonusgrp"><span class="plus" aria-hidden="true">+</span><span class="ball bonus" title="Bonus number">'+ld[8]+'</span></span>';
+  $('latestBalls').setAttribute('aria-label','Winning numbers: '+ld.slice(1,8).join(', ')+', bonus '+ld[8]);
+  const w=$('dataWarn');
+  if(problems.length){ w.hidden=false; w.innerHTML='<h2>Check draws.csv</h2><p>'+problems.length+' '+(problems.length===1?'line was':'lines were')+' skipped:</p><ul>'+problems.map(p=>'<li>'+esc(p)+'</li>').join('')+'</ul>'; }
+  $('suggest').disabled=false; refresh();
+}
+function showLoadError(msg){
+  $('result').innerHTML='<div class="verdict hit"><h2>Can’t load the draw history</h2><p>'+esc(msg)+' Open this page from its GitHub Pages address (ending in github.io), not by double-clicking the file.</p></div>';
+}
+fetch('../draws.csv',{cache:'no-store'}).then(r=>{ if(!r.ok) throw new Error(r.status); return r.text(); }).then(onData).catch(()=>showLoadError('draws.csv couldn’t be read.'));
+
+
+const LS={get(k){try{return localStorage.getItem(k);}catch(e){return null;}},set(k,v){try{localStorage.setItem(k,v);}catch(e){}},del(k){try{localStorage.removeItem(k);}catch(e){}}};
+function detectRepo(){
+  const h=location.hostname;
+  if(!h.endsWith('.github.io')) return '';
+  const seg=location.pathname.split('/').filter(Boolean)[0];
+  return h.split('.')[0]+'/'+((seg&&!seg.endsWith('.html'))?seg:h);
+}
+function getRepo(){return LS.get('lm_repo')||detectRepo();}
+function openConnectPanel(){
+  const d=$('connect'); d.open=true; d.scrollIntoView({behavior:'smooth',block:'start'});
+  try{ $('connToken').focus({preventScroll:true}); }catch(e){}
+}
+function updateConn(){
+  const repo=getRepo(), tok=LS.get('lm_token'), on=!!(tok&&repo);
+  $('connRepo').value=repo;
+  $('connStatus').textContent=on?('Connected: this device can add draws to '+repo+'.'):'Not connected yet. You can still use “Copy line for GitHub” without a token.';
+  $('connLineText').textContent=on?('GitHub is connected on this device ('+repo+').'):'GitHub isn’t connected, so Refresh only reloads the file.';
+  $('openConnect').textContent=on?'Change':'Connect GitHub';
+}
+updateConn();
+$('openConnect').addEventListener('click',openConnectPanel);
+function connMsg(kind,t){ const m=$('connMsg'); m.textContent=t; m.style.color=kind==='ok'?'var(--clear-ink)':(kind==='bad'?'var(--hit-ink)':'var(--muted)'); }
+$('connSave').addEventListener('click',async()=>{
+  const repo=$('connRepo').value.trim(), tok=$('connToken').value.trim().replace(/^["']|["']$/g,'');
+  if(!/^[\w.-]+\/[\w.-]+$/.test(repo)){ connMsg('bad','The repository must look like yourname/lotto-checker (your GitHub username, a slash, the repository name).'); return; }
+  if(!tok){ connMsg('bad','Paste the token into the “Paste your token here” box first.'); return; }
+  if(!/^(github_pat_|ghp_|gho_|ghu_|ghs_)/.test(tok)){ connMsg('bad','That doesn’t look like a GitHub token. A token starts with github_pat_ (or ghp_). Copy it again from GitHub; it’s only shown once, right after you generate it.'); return; }
+  const btn=$('connSave'); btn.disabled=true; connMsg('info','Checking the token with GitHub…');
+  try{
+    const r=await fetch('https://api.github.com/repos/'+repo,{headers:ghHeaders(tok),cache:'no-store'});
+    if(r.status===401){ connMsg('bad','GitHub didn’t accept this token. It may have been copied incompletely, or it was replaced or deleted. Generate or copy it again. Nothing was saved.'); return; }
+    if(r.status===404||r.status===403){ connMsg('bad','This token can’t see '+repo+'. Check the repository name, and that the token’s Repository access includes this repository. Nothing was saved.'); return; }
+    if(!r.ok){ connMsg('bad','GitHub returned an error ('+r.status+'). Nothing was saved.'); return; }
+    LS.set('lm_repo',repo); LS.set('lm_token',tok); $('connToken').value=''; updateConn();
+    connMsg('ok','Token accepted and saved on this device. Refresh draws and Add draw will use it. (Refresh also needs Actions set to Read and write on the token.)');
+  }catch(e){
+    LS.set('lm_repo',repo); LS.set('lm_token',tok); $('connToken').value=''; updateConn();
+    connMsg('info','Saved, but couldn’t reach GitHub to test it. Check your connection, then press Refresh draws.');
+  }finally{ btn.disabled=false; }
+});
+$('connRemove').addEventListener('click',()=>{ LS.del('lm_token'); $('connToken').value=''; updateConn(); connMsg('info','Token removed from this device.'); });
+
+function b64decode(b){ const bin=atob(b.replace(/\s/g,'')); return new TextDecoder().decode(Uint8Array.from(bin,c=>c.charCodeAt(0))); }
+function apiProblem(code){
+  if(code===401) return 'GitHub didn’t accept the token. Check that it was copied in full and hasn’t expired.';
+  if(code===403) return 'The token isn’t allowed to do that. On GitHub, open this token and check that its repository access includes this repository and that Actions is Read and write. (GitHub also returns this if you’ve sent too many requests; wait a few minutes.)';
+  if(code===404) return 'GitHub can’t find that repository or draws.csv, or the token can’t see it. Check the repository name and the token’s repository access.';
+  return 'GitHub returned an error ('+code+').';
+}
+const POLL_MS=window.LM_POLL_MS||4000, POLL_TRIES=window.LM_POLL_TRIES||50;   // about 3 minutes
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+function ghHeaders(token){return {Authorization:'Bearer '+token,Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'};}
+function apiErr(code,what){ const e=new Error(what||apiProblem(code)); e.api=true; return e; }
+function rstatus(kind,title,msg,link,showConnect){
+  $('refreshStatus').innerHTML='<div class="verdict '+kind+'"><h3>'+esc(title)+'</h3><p>'+esc(msg)+(link?' <a href="'+esc(link)+'" target="_blank" rel="noopener">See the run</a>':'')+'</p>'+(showConnect?'<button type="button" class="linkbtn" data-act="connect" style="color:inherit">Open connection settings</button>':'')+'</div>';
+}
+$('refreshStatus').addEventListener('click',e=>{ if(e.target.closest('[data-act="connect"]')) openConnectPanel(); });
+$('refreshOfficial').checked=LS.get('lm_req_official')==='1';
+$('refreshOfficial').addEventListener('change',()=>LS.set('lm_req_official',$('refreshOfficial').checked?'1':'0'));
+async function readCsvFromGitHub(repo,token){
+  const g=await fetch('https://api.github.com/repos/'+repo+'/contents/draws.csv',{headers:ghHeaders(token),cache:'no-store'});
+  if(!g.ok) throw apiErr(g.status);
+  return b64decode((await g.json()).content);
+}
+function newSince(before){ return DRAWS.filter(d=>!before.has(d[0])).map(d=>d[0]); }
+$('refreshBtn').addEventListener('click',async()=>{
+  const btn=$('refreshBtn'), label=btn.textContent, before=new Set(DRAWS.map(d=>d[0]));
+  btn.disabled=true; $('refreshStatus').innerHTML='';
+  const repo=getRepo(), tok=LS.get('lm_token');
+  try{
+    if(!tok||!repo){
+      btn.textContent='Reloading…';
+      const r=await fetch('../draws.csv',{cache:'no-store'}); if(!r.ok) throw new Error('read');
+      onData(await r.text());
+      const add=newSince(before);
+      rstatus(add.length?'clear':'wait',add.length?'Draws reloaded':'Already up to date',
+        add.length?('New on file: '+add.map(fmtDate).join('; ')+'.'):'No new draws in the file. To fetch new results automatically, press “Connect GitHub” under the Refresh button and set up the checker from the guide.');
+      return;
+    }
+    const H=ghHeaders(tok);
+    btn.textContent='Starting…'; rstatus('wait','Starting the check','Asking GitHub to look for new draws. This takes about a minute.');
+    const info=await fetch('https://api.github.com/repos/'+repo,{headers:H,cache:'no-store'});
+    if(!info.ok) throw apiErr(info.status);
+    const branch=(await info.json()).default_branch||'main';
+    const t0=Date.now();
+    const d=await fetch('https://api.github.com/repos/'+repo+'/actions/workflows/update-draws.yml/dispatches',{method:'POST',headers:{...H,'Content-Type':'application/json'},
+      body:JSON.stringify({ref:branch,inputs:{dry_run:'false',require_official:$('refreshOfficial').checked?'true':'false'}})});
+    if(d.status!==204){
+      let said=''; try{ said=((await d.json()).message||'').trim(); }catch(e){}
+      const tail=said?(' GitHub’s exact message: “'+said.replace(/[“”]/g,'"')+'”.'):'';
+      if(d.status===404) throw apiErr(404,'GitHub can’t find the “Update draws” workflow in '+repo+'. Check that .github/workflows/update-draws.yml exists in the main branch and that the repository name is exactly right.'+tail);
+      if(d.status===403){
+        let why='The token can’t start workflows. On GitHub, open this exact token and check: Repository access includes '+repo+', and under Repository permissions Actions is “Read and write” (then click Update). Also check Settings, Actions, General allows actions to run. If you created a new token, paste it into the Connect panel and save it here.';
+        if(/disabled/i.test(said)) why='GitHub says Actions are turned off for this repository. Open Settings, Actions, General, and allow actions to run.';
+        throw apiErr(403,why+tail);
+      }
+      if(d.status===422) throw apiErr(422,'GitHub wouldn’t start the workflow. Check that update-draws.yml is the version from the guide, including the “workflow_dispatch” section.'+tail);
+      throw apiErr(d.status,apiProblem(d.status)+tail);
+    }
+    btn.textContent='Checking…';
+    let run=null;
+    for(let i=0;i<POLL_TRIES;i++){
+      await sleep(POLL_MS);
+      const rr=await fetch('https://api.github.com/repos/'+repo+'/actions/workflows/update-draws.yml/runs?event=workflow_dispatch&per_page=5',{headers:H,cache:'no-store'});
+      if(!rr.ok) throw apiErr(rr.status);
+      const list=(await rr.json()).workflow_runs||[];
+      run=list.find(x=>Date.parse(x.created_at)>=t0-30000)||null;
+      if(run){ rstatus('wait','Checking for new draws',run.status==='completed'?'Finishing up…':'GitHub is reading the results sites now. This usually takes under a minute.',run.html_url); if(run.status==='completed') break; }
+    }
+    const fresh=await readCsvFromGitHub(repo,tok); onData(fresh);
+    const add=newSince(before);
+    if(!run||run.status!=='completed'){
+      rstatus('wait','Still working','The check hasn’t finished yet. Wait a minute and press Refresh draws again.',run&&run.html_url);
+    }else if(run.conclusion!=='success'){
+      rstatus('hit','The check didn’t finish','GitHub reported “'+run.conclusion+'”. Nothing was added by this run.',run.html_url);
+    }else if(add.length){
+      rstatus('clear','Added '+add.length+' new '+(add.length===1?'draw':'draws'),add.map(fmtDate).join('; ')+'. These were agreed by several sources and saved to draws.csv.',run.html_url);
+    }else{
+      rstatus('wait','No new verified draws yet','The sources may not have published the latest draw, or they don’t all show the same numbers. Try again later.',run.html_url);
+    }
+  }catch(e){
+    rstatus('hit','Couldn’t refresh',e.api?e.message:'Couldn’t reach GitHub. Check your connection and try again.',null,!!(e.api&&/token|permission|repository/i.test(e.message)));
+  }finally{ btn.disabled=false; btn.textContent=label; }
+});
+
+function rowHtml(text){
+  const nums=parseLine(text);
+  const err=validate(nums);
+  if(err) return '<li><b>'+text.trim().replace(/[<>&]/g,'')+'</b><br>Can’t check this one. '+err+'</li>';
+  const a=analyze(nums);
+  if(a.exact.length) return '<li class="hit"><b>'+a.line.join(' ')+'</b><br>Drawn before: '+datesList(a.exact)+'.</li>';
+  return '<li class="clear"><b>'+a.line.join(' ')+'</b><br>Never drawn. Closest past draw matched '+a.best+' of 7.</li>';
+}
+$('checkMany').addEventListener('click',()=>{
+  if(!DRAWS.length) return;
+  const lines=$('many').value.split(/\n/).filter(l=>l.trim());
+  $('rows').innerHTML=lines.length?lines.map(rowHtml).join(''):'<li>Add at least one line of seven numbers first.</li>';
+});
+$('clearMany').addEventListener('click',()=>{$('many').value=''; $('rows').innerHTML='';});
+</script>
+</body>
+</html>
+
+
+
+<!-- <!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Lotto Max checker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+  color-scheme:light;
+  --paper:#EAF1F4; --card:#FFFFFF; --ink:#14263B; --muted:#4F6377; --line:#C2D2DC;
+  --pick:#14263B; --pick-ink:#FFFFFF; --focus:#0B6BCB;
+  --hit-bg:#FCE4E1; --hit-ink:#85180F; --hit-line:#E7A39B;
+  --clear-bg:#DDF2E8; --clear-ink:#0E5A43; --clear-line:#9ED2BB;
+  --note-bg:#F3F7FA;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --paper:#0D1924; --card:#15283A; --ink:#E7EEF4; --muted:#9FB3C4; --line:#2C4458;
+    --pick:#E7EEF4; --pick-ink:#0D1924; --focus:#6CB6FF;
+    --hit-bg:#3B1C1A; --hit-ink:#FFB9B0; --hit-line:#7A3A35;
+    --clear-bg:#12372C; --clear-ink:#93E5C7; --clear-line:#2B6B58;
+    --note-bg:#112233;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --paper:#0D1924; --card:#15283A; --ink:#E7EEF4; --muted:#9FB3C4; --line:#2C4458;
+  --pick:#E7EEF4; --pick-ink:#0D1924; --focus:#6CB6FF;
+  --hit-bg:#3B1C1A; --hit-ink:#FFB9B0; --hit-line:#7A3A35;
+  --clear-bg:#12372C; --clear-ink:#93E5C7; --clear-line:#2B6B58;
+  --note-bg:#112233;
+}
+html{scroll-padding-top:env(safe-area-inset-top,0px);}
+*,*::before,*::after{box-sizing:inherit;}
+body{
+  margin:0; background:var(--paper); color:var(--ink);
+  font-family:"Atkinson Hyperlegible",system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  font-size:1.0625rem; line-height:1.5;
+}
+main{max-width:34rem; margin:0 auto; padding:1.5rem 1rem 3rem;}
+.navlink{margin:-1rem 0 1.25rem; font-size:.97rem;}
+.navlink a{color:var(--ink); font-weight:700;}
+.navlink a:focus-visible{outline:3px solid var(--focus); outline-offset:2px;}
+h1{font-size:1.9rem; line-height:1.15; margin:0 0 .5rem; font-weight:700; letter-spacing:-.01em;}
+.lede{margin:0 0 1.5rem; color:var(--muted); max-width:30rem;}
+.slip{background:var(--card); border:1px solid var(--line); border-radius:14px; padding:1rem;}
+.line-row{display:flex; align-items:center; gap:.5rem; margin-bottom:1rem;}
+.slots{display:grid; grid-template-columns:repeat(7,1fr); gap:.35rem; flex:1;}
+.slot{
+  height:2.6rem; border-radius:8px; border:1.5px dashed var(--line);
+  display:flex; align-items:center; justify-content:center; font-weight:700; font-size:1.1rem;
+  font-variant-numeric:tabular-nums;
+}
+.slot.filled{border-style:solid; border-color:var(--pick); background:var(--pick); color:var(--pick-ink);}
+.grid{display:grid; grid-template-columns:repeat(7,1fr); gap:.45rem;}
+.num{
+  appearance:none; font:inherit; font-weight:700; font-variant-numeric:tabular-nums;
+  min-height:2.75rem; border-radius:999px; border:1.5px solid var(--line);
+  background:transparent; color:var(--ink); cursor:pointer; padding:0;
+  transition:background-color .12s, color .12s, border-color .12s;
+}
+.num:hover{border-color:var(--ink);}
+.num[aria-pressed="true"]{background:var(--pick); border-color:var(--pick); color:var(--pick-ink);}
+.num:focus-visible,.btn:focus-visible,textarea:focus-visible{outline:3px solid var(--focus); outline-offset:2px;}
+.btn{
+  font:inherit; font-weight:700; border:1.5px solid var(--ink); background:transparent; color:var(--ink);
+  border-radius:10px; padding:.55rem .9rem; min-height:2.75rem; cursor:pointer;
+}
+.btn:hover{background:var(--ink); color:var(--card);}
+.btn.primary{background:var(--ink); color:var(--card);}
+.btn.primary:hover{opacity:.9;}
+.hint{margin:.75rem 0 0; font-size:.95rem; color:var(--muted);}
+#result{margin-top:1.25rem;}
+.verdict{border-radius:14px; padding:1rem 1.1rem; border:1.5px solid var(--line); background:var(--card);}
+.verdict h2{margin:0 0 .25rem; font-size:1.35rem; line-height:1.25;}
+.verdict p{margin:.25rem 0 0;}
+.verdict.hit{background:var(--hit-bg); color:var(--hit-ink); border-color:var(--hit-line);}
+.verdict.clear{background:var(--clear-bg); color:var(--clear-ink); border-color:var(--clear-line);}
+.verdict.wait{color:var(--muted);}
+.detail{margin-top:.9rem; background:var(--note-bg); border:1px solid var(--line); border-radius:12px; padding:.9rem 1rem; font-size:.97rem;}
+.detail h3{margin:0 0 .5rem; font-size:1rem;}
+.detail p{margin:.35rem 0 0;}
+.bars{display:grid; grid-template-columns:auto 1fr auto; gap:.3rem .6rem; align-items:center; margin-top:.5rem;}
+.bar{height:.6rem; border-radius:999px; background:var(--line); overflow:hidden;}
+.bar i{display:block; height:100%; background:var(--ink); border-radius:999px;}
+.mono{font-variant-numeric:tabular-nums;}
+section.many{margin-top:2rem;}
+section.many h2{font-size:1.25rem; margin:0 0 .25rem;}
+textarea{
+  width:100%; min-height:7.5rem; font:inherit; font-variant-numeric:tabular-nums; color:var(--ink);
+  background:var(--card); border:1.5px solid var(--line); border-radius:12px; padding:.7rem .8rem; resize:vertical;
+}
+.actions{display:flex; gap:.5rem; margin-top:.6rem;}
+.rows{list-style:none; margin:1rem 0 0; padding:0; display:grid; gap:.5rem;}
+.rows li{border:1.5px solid var(--line); border-radius:12px; padding:.6rem .8rem; background:var(--card);}
+.rows li.hit{background:var(--hit-bg); color:var(--hit-ink); border-color:var(--hit-line);}
+.rows li.clear{background:var(--clear-bg); color:var(--clear-ink); border-color:var(--clear-line);}
+.rows b{font-variant-numeric:tabular-nums;}
+#dataWarn{margin-top:1.25rem;} #dataWarn h2{margin:0 0 .25rem; font-size:1.15rem;} #dataWarn ul{margin:.25rem 0 0; padding-left:1.2rem;} #dataWarn[hidden]{display:none;}
+section.conn{margin-top:2rem;}
+.field{display:grid; grid-template-columns:minmax(0,1fr); gap:.25rem; margin:.6rem 0;}
+.field label{font-weight:700; font-size:.97rem;}
+.field input{box-sizing:border-box; font:inherit; color:var(--ink); background:var(--card); border:1.5px solid var(--line); border-radius:10px; padding:.6rem .7rem; min-height:2.75rem; width:100%; font-variant-numeric:tabular-nums;}
+.field input:focus-visible{outline:3px solid var(--focus); outline-offset:2px;}
+.refresh{display:flex; align-items:center; justify-content:space-between; gap:.75rem; margin:0 0 1rem;}
+.refresh span{color:var(--muted); font-size:.97rem;}
+.refresh .btn{flex:none;}
+#refreshStatus{margin:-.25rem 0 1rem;}
+.connline{margin:-.4rem 0 1rem; font-size:.95rem; color:var(--muted);}
+.linkbtn{appearance:none; background:none; border:0; padding:.35rem 0; font:inherit; font-weight:700; color:var(--ink); text-decoration:underline; cursor:pointer;}
+.linkbtn:focus-visible{outline:3px solid var(--focus); outline-offset:2px;}
+#connMsg{margin:.6rem 0 0; font-weight:700;}
+#refreshStatus .verdict{padding:.7rem .9rem;}
+#refreshStatus h3{margin:0 0 .2rem; font-size:1.05rem;}
+#refreshStatus a{color:inherit; font-weight:700;}
+
+details.connect{margin-top:1rem; background:var(--note-bg); border:1px solid var(--line); border-radius:12px; padding:.7rem .9rem;}
+details.connect summary{cursor:pointer; font-weight:700;}
+details.connect summary:focus-visible{outline:3px solid var(--focus); outline-offset:2px;}
+details.connect ol{padding-left:1.2rem; margin:.6rem 0;}
+details.connect li{margin:.25rem 0;}
+details.connect a{color:var(--ink);}
+section.suggest{margin-top:2rem;}
+section.suggest h2{font-size:1.25rem; margin:0 0 .25rem;}
+.opt{display:flex; gap:.6rem; align-items:flex-start; margin:.5rem 0; font-size:.98rem;}
+.opt input{width:1.25rem; height:1.25rem; margin-top:.15rem; accent-color:var(--pick);}
+select{font:inherit; color:var(--ink); background:var(--card); border:1.5px solid var(--ink); border-radius:10px; padding:.5rem .6rem; min-height:2.75rem;}
+select:focus-visible{outline:3px solid var(--focus); outline-offset:2px;}
+.rows li .use{margin-top:.4rem; min-height:2.4rem; padding:.3rem .7rem; font-size:.95rem;}
+.learned{font-size:.92rem; color:var(--muted); margin:.5rem 0 0;}
+footer{margin-top:2rem; font-size:.9rem; color:var(--muted);}
+footer p{margin:.4rem 0 0;}
+@media (prefers-reduced-motion: reduce){.num{transition:none;}}
+</style>
+</head>
+<body>
+<main>
+  <h1>Has this line won before?</h1>
+  <p class="lede">Tap seven numbers from 1 to 52. We compare your line with every Lotto Max main draw on file.</p>
+  <p class="navlink"><a href="stats.html">Statistics dashboard</a></p>
+
+  <div class="refresh">
+    <span id="latestTop">Loading the draw history…</span>
+    <button class="btn" id="refreshBtn" type="button">Refresh draws</button>
+  </div>
+  <p class="connline"><span id="connLineText"></span> <button type="button" class="linkbtn" id="openConnect">Connect GitHub</button></p>
+  <div id="refreshStatus" aria-live="polite"></div>
+
+  <div class="slip">
+    <div class="line-row">
+      <div class="slots" id="slots" aria-label="Your line"></div>
+      <button class="btn" id="clear" type="button">Clear</button>
+    </div>
+    <div class="grid" id="grid" role="group" aria-label="Numbers 1 to 52"></div>
+    <p class="hint" id="hint">Pick 7 numbers.</p>
+  </div>
+
+  <div class="verdict hit" id="dataWarn" role="alert" hidden></div>
+
+  <div id="result" aria-live="polite"><div class="verdict wait"><h2>Loading the draw history</h2></div></div>
+
+  <section class="suggest">
+    <h2>Suggest lines</h2>
+    <p class="hint" style="margin-top:0">Builds lines that look like typical draws, using the total, odd/even mix and spread learned from the past draws. Every line skips combinations that were already drawn. This is not a prediction: every line has the same 1 in 133,784,560 chance.</p>
+    <label class="opt"><input type="checkbox" id="optSpread" checked><span>Avoid birthday-heavy lines (at least 3 numbers above 31), so you’re less likely to share a prize</span></label>
+    <label class="opt"><input type="checkbox" id="optFreq"><span>Lean toward numbers drawn more often (no proven benefit)</span></label>
+    <div class="actions">
+      <select id="howMany" aria-label="How many lines"><option value="3">3 lines</option><option value="5" selected>5 lines</option><option value="10">10 lines</option></select>
+      <button class="btn primary" id="suggest" type="button" disabled>Suggest lines</button>
+    </div>
+    <p class="learned" id="learned"></p>
+    <ul class="rows" id="sugg"></ul>
+  </section>
+
+  <section class="many">
+    <h2>Check several lines at once</h2>
+    <p class="hint" style="margin-top:0">Put one line on each row. Separate the numbers with spaces, commas or dashes, in any order.</p>
+    <textarea id="many" spellcheck="false" placeholder="7 12 19 33 41 45 50&#10;3, 9, 14, 22, 36, 40, 52"></textarea>
+    <div class="actions"><button class="btn primary" id="checkMany" type="button">Check lines</button><button class="btn" id="clearMany" type="button">Clear</button></div>
+    <ul class="rows" id="rows"></ul>
+  </section>
+
+  <section class="conn">
+    <details class="connect" id="connect">
+      <summary>Connect GitHub so Refresh draws can fetch new results (one time per device)</summary>
+      <p id="connStatus" class="hint"></p>
+      <ol>
+        <li>Open <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">GitHub’s new token page</a> and sign in.</li>
+        <li>Name it “Lotto checker”, pick an expiry date, and under <b>Repository access</b> choose <b>Only select repositories</b>, then your lotto repository.</li>
+        <li>Under <b>Permissions</b>, then <b>Repository permissions</b>, set <b>Actions</b> to <b>Read and write</b> and <b>Contents</b> to <b>Read-only</b>. Leave everything else off.</li>
+        <li>Click <b>Generate token</b>, copy it, and paste it below.</li>
+      </ol>
+      <div class="field"><label for="connRepo">Repository (owner/name)</label><input id="connRepo" type="text" autocomplete="off" spellcheck="false" placeholder="yourname/lotto-checker"></div>
+      <div class="field"><label for="connToken">Paste your token here</label><input id="connToken" type="password" autocomplete="off" spellcheck="false" placeholder="github_pat_…"></div>
+      <div class="actions"><button class="btn primary" id="connSave" type="button">Save on this device</button><button class="btn" id="connRemove" type="button">Remove token</button></div>
+      <p id="connMsg" role="status" aria-live="polite"></p>
+      <p class="hint">The Refresh draws button at the top uses whatever token is saved here. Use the same web address and browser each time, because the token is saved per address and per browser (a private window forgets it).</p>
+      <label class="opt"><input type="checkbox" id="refreshOfficial"><span>When refreshing, also compare with the official WCLC page when it can be read. (It currently blocks automated reading, so this has no effect.)</span></label>
+      <p class="hint">The token is stored only in this browser on this device. Anyone who has it can change files in that one repository, so keep it private and don’t paste it anywhere else.</p>
+    </details>
+  </section>
+
+  <footer>
+    <p>History: <span id="count"></span> main draws, <span id="range"></span>. Latest draw on file: <span id="latest"></span>. Bonus numbers don’t count toward a match.</p>
+    <p>The numbers were compiled from public archives and spot-checked against published results. For a ticket you hold, confirm with OLG.</p>
+    <p>A line that was drawn before is no more or less likely to come up again. Every draw is independent.</p>
+    <p>Compare any draw with the official results at <a href="https://www.olg.ca/en/lottery/winning-numbers-results.html" target="_blank" rel="noopener">OLG</a> or <a href="https://www.wclc.com/display-on/display-on-downloads/lotto-max-since-inception.htm" target="_blank" rel="noopener">WCLC</a>.</p>
+  </footer>
+</main>
+
+<script>
+let DRAWS=[];
+/*LOGIC_START*/
+const MAXN=52, PICKS=7;
+const POOL_50_FROM='2019-05-14', POOL_52_FROM='2026-04-14';
+const byKey=new Map();
+function setDraws(arr){
+  DRAWS=arr; byKey.clear();
+  DRAWS.forEach((d,i)=>{ const k=d.slice(1,8).join('-'); if(!byKey.has(k)) byKey.set(k,[]); byKey.get(k).push(i); });
+}
+function validDate(s){
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(s)) return false;
+  const [y,m,d]=s.split('-').map(Number), t=new Date(Date.UTC(y,m-1,d));
+  return t.getUTCFullYear()===y&&t.getUTCMonth()===m-1&&t.getUTCDate()===d;
+}
+function parseCSV(text){
+  const draws=[], problems=[], dates=new Set();
+  text.split(/\r?\n/).forEach((raw,i)=>{
+    const line=raw.trim(); if(!line||line.startsWith('#')||/^date\s*,/i.test(line)) return;
+    const where='Line '+(i+1)+' ('+line.slice(0,40)+')';
+    const f=line.split(',').map(x=>x.trim());
+    if(f.length!==9){problems.push(where+': expected 9 values (date, seven numbers, bonus) but found '+f.length+'.'); return;}
+    if(!validDate(f[0])){problems.push(where+': the date must look like 2026-12-01.'); return;}
+    const n=f.slice(1).map(Number);
+    if(n.some(x=>!Number.isInteger(x))){problems.push(where+': every number must be a whole number.'); return;}
+    const main=n.slice(0,7).sort((a,b)=>a-b), bonus=n[7];
+    const top=f[0]>=POOL_52_FROM?52:(f[0]>=POOL_50_FROM?50:49);
+    if(main.some(x=>x<1||x>top)||bonus<1||bonus>top){problems.push(where+': numbers must be between 1 and '+top+' for a draw on that date.'); return;}
+    if(new Set(main).size!==7){problems.push(where+': the seven main numbers must all be different.'); return;}
+    if(main.includes(bonus)){problems.push(where+': the bonus can’t be one of the seven main numbers.'); return;}
+    if(dates.has(f[0])){problems.push(where+': that date is already listed.'); return;}
+    dates.add(f[0]); draws.push([f[0],...main,bonus]);
+  });
+  draws.sort((a,b)=>a[0]<b[0]?-1:1);
+  return {draws,problems};
+}
+function fmtDate(s){
+  const [y,m,d]=s.split('-').map(Number);
+  return new Date(Date.UTC(y,m-1,d)).toLocaleDateString('en-CA',{weekday:'short',year:'numeric',month:'short',day:'numeric',timeZone:'UTC'});
+}
+function validate(nums){
+  if(nums.length!==PICKS) return 'Use exactly seven numbers.';
+  if(nums.some(n=>!Number.isInteger(n)||n<1||n>MAXN)) return 'Numbers must be between 1 and 52.';
+  if(new Set(nums).size!==PICKS) return 'Each number can only appear once.';
+  return null;
+}
+function analyze(nums){
+  const line=[...nums].sort((a,b)=>a-b);
+  const sel=new Set(line);
+  const exact=(byKey.get(line.join('-'))||[]).map(i=>DRAWS[i]);
+  const dist=new Array(PICKS+1).fill(0);
+  let best=-1, bestDraws=[];
+  DRAWS.forEach(d=>{
+    let c=0; for(let j=1;j<=PICKS;j++) if(sel.has(d[j])) c++;
+    dist[c]++;
+    if(c>best){best=c;bestDraws=[d];} else if(c===best){bestDraws.push(d);}
+  });
+  const mx=line[PICKS-1];
+  const since=mx>=51?POOL_52_FROM:(mx===50?POOL_50_FROM:null);
+  const eligible=since?DRAWS.filter(d=>d[0]>=since).length:DRAWS.length;
+  return {line,exact,dist,best,bestDraws,since,eligible,mx};
+}
+function parseLine(text){
+  const m=text.match(/\d+/g)||[];
+  return m.map(Number);
+}
+
+function pct(arr,p){const a=[...arr].sort((x,y)=>x-y); return a[Math.min(a.length-1,Math.max(0,Math.round(p*(a.length-1))))];}
+function shapeOf(line,scale){
+  const sum=line.reduce((a,b)=>a+b,0)*scale;
+  const odd=line.filter(n=>n%2).length;
+  let cons=0; for(let i=1;i<line.length;i++) if(line[i]-line[i-1]===1) cons++;
+  const dec={}; line.forEach(n=>{const k=Math.floor(n/10); dec[k]=(dec[k]||0)+1;});
+  return {sum,odd,cons,maxDec:Math.max(...Object.values(dec))};
+}
+function learnShape(){
+  const era=DRAWS.filter(d=>d[0]>=POOL_50_FROM&&d[0]<POOL_52_FROM);
+  const scale=53/51; // mean of 7 numbers from 1-52 vs 1-50
+  const sh=era.map(d=>shapeOf(d.slice(1,8),scale));
+  const oddShare=new Array(8).fill(0); sh.forEach(x=>oddShare[x.odd]++);
+  const oddOK=new Set(); oddShare.forEach((c,k)=>{ if(c/sh.length>=0.05) oddOK.add(k); });
+  const freq=new Array(MAXN+1).fill(0); era.forEach(d=>{for(let j=1;j<=7;j++) freq[d[j]]++;});
+  const mean=freq.slice(1,51).reduce((a,b)=>a+b,0)/50;
+  return {
+    n:era.length, sumLo:Math.round(pct(sh.map(x=>x.sum),.05)), sumHi:Math.round(pct(sh.map(x=>x.sum),.95)),
+    oddOK, consMax:pct(sh.map(x=>x.cons),.95), decMax:pct(sh.map(x=>x.maxDec),.95),
+    weight:n=>n>50?1:0.8+0.2*(freq[n]/mean)   // heavily shrunk toward equal
+  };
+}
+function pickWeighted(weights){
+  const pool=[]; for(let n=1;n<=MAXN;n++) pool.push(n);
+  const out=[];
+  for(let k=0;k<PICKS;k++){
+    let tot=0; pool.forEach(n=>tot+=weights[n]);
+    let r=Math.random()*tot, idx=0;
+    for(;idx<pool.length;idx++){ r-=weights[pool[idx]]; if(r<=0) break; }
+    out.push(pool.splice(Math.min(idx,pool.length-1),1)[0]);
+  }
+  return out.sort((a,b)=>a-b);
+}
+function makeLines(count,opts,shape){
+  const w={}; for(let n=1;n<=MAXN;n++) w[n]=opts.freq?shape.weight(n):1;
+  const made=[], seen=new Set(); let tries=0;
+  while(made.length<count && tries<200000){
+    tries++;
+    const line=pickWeighted(w), key=line.join('-');
+    if(seen.has(key)||byKey.has(key)) continue;
+    const x=shapeOf(line,1);
+    if(x.sum<shape.sumLo||x.sum>shape.sumHi) continue;
+    if(!shape.oddOK.has(x.odd)||x.cons>shape.consMax||x.maxDec>shape.decMax) continue;
+    if(opts.spread && line.filter(n=>n>31).length<3) continue;
+    seen.add(key); made.push(line);
+  }
+  return made;
+}
+
+/*LOGIC_END*/
+
+const $=id=>document.getElementById(id);
+const selected=new Set();
+
+const grid=$('grid'), slots=$('slots');
+for(let n=1;n<=MAXN;n++){
+  const b=document.createElement('button');
+  b.type='button'; b.className='num'; b.textContent=n; b.setAttribute('aria-pressed','false'); b.setAttribute('aria-label','Number '+n);
+  b.addEventListener('click',()=>toggle(n,b));
+  grid.appendChild(b);
+}
+for(let i=0;i<PICKS;i++){const s=document.createElement('div'); s.className='slot'; slots.appendChild(s);}
+
+function toggle(n,btn){
+  if(selected.has(n)){selected.delete(n);}
+  else{
+    if(selected.size>=PICKS){ $('hint').textContent='You already have seven. Tap a selected number to remove it.'; return; }
+    selected.add(n);
+  }
+  refresh();
+}
+function refresh(){
+  const arr=[...selected].sort((a,b)=>a-b);
+  [...slots.children].forEach((s,i)=>{ s.textContent=arr[i]??''; s.classList.toggle('filled',arr[i]!==undefined); });
+  [...grid.children].forEach((b,i)=>b.setAttribute('aria-pressed',selected.has(i+1)?'true':'false'));
+  const left=PICKS-arr.length;
+  $('hint').textContent=left>0?('Pick '+left+' more '+(left===1?'number.':'numbers.')):'Seven numbers picked. Tap one to swap it.';
+  render(arr);
+}
+function datesList(ds){
+  return ds.map(d=>fmtDate(d[0])+' (bonus '+d[8]+')').join('; ');
+}
+function render(arr){
+  const r=$('result');
+  if(!DRAWS.length){ r.innerHTML='<div class="verdict wait"><h2>Loading the draw history</h2></div>'; return; }
+  if(arr.length<PICKS){
+    r.innerHTML='<div class="verdict wait"><h2>Waiting for your line</h2><p>The answer shows up as soon as you pick the seventh number.</p></div>';
+    return;
+  }
+  const a=analyze(arr);
+  let html='';
+  if(a.exact.length){
+    html+='<div class="verdict hit"><h2>Yes, this line has been drawn before</h2><p>'+(a.exact.length>1?'It came up on:':'It came up on')+' <b>'+datesList(a.exact)+'</b>.</p></div>';
+  }else{
+    html+='<div class="verdict clear"><h2>No, this line has never been drawn</h2><p>None of the '+DRAWS.length.toLocaleString('en-CA')+' draws on file used exactly these seven numbers.</p></div>';
+  }
+  html+='<div class="detail"><h3>How close has it come?</h3>';
+  const bd=a.bestDraws[a.bestDraws.length-1];
+  if(a.best<PICKS){
+    html+='<p>The closest past draw matched <b>'+a.best+' of 7</b>: '+fmtDate(bd[0])+' ('+bd.slice(1,8).join(', ')+')'+(a.bestDraws.length>1?'. '+(a.bestDraws.length-1)+' other '+(a.bestDraws.length===2?'draw':'draws')+' also matched '+a.best+'.':'.')+'</p>';
+  }
+  const max=Math.max(...a.dist.slice(3));
+  html+='<div class="bars" aria-label="Past draws by number of matches">';
+  for(let k=PICKS;k>=3;k--){
+    const w=max?Math.round(a.dist[k]/max*100):0;
+    html+='<span class="mono">'+k+' of 7</span><span class="bar"><i style="width:'+w+'%"></i></span><span class="mono">'+a.dist[k]+'</span>';
+  }
+  html+='</div>';
+  if(a.since){
+    const lim=a.since===POOL_52_FROM?'51 and 52 have only been in play since April 14, 2026':'50 has only been in play since May 14, 2019';
+    html+='<p>Your line includes '+a.mx+'. '+lim+', so only '+a.eligible+' of '+DRAWS.length.toLocaleString('en-CA')+' draws could have matched it.</p>';
+  }
+  html+='</div>';
+  r.innerHTML=html;
+}
+$('clear').addEventListener('click',()=>{selected.clear(); refresh();});
+
+
+let SHAPE=null;
+function setLearned(){ $('learned').textContent='Learned from '+SHAPE.n+' draws: line total '+SHAPE.sumLo+' to '+SHAPE.sumHi+', '+[...SHAPE.oddOK].sort((a,b)=>a-b).join(', ')+' odd numbers, at most '+SHAPE.consMax+' consecutive pairs.'; }
+$('suggest').addEventListener('click',()=>{
+  const lines=makeLines(Number($('howMany').value),{spread:$('optSpread').checked,freq:$('optFreq').checked},SHAPE);
+  $('sugg').innerHTML=lines.map(l=>'<li class="clear" data-line="'+l.join(' ')+'"><b>'+l.join(' ')+'</b><br>Not drawn before.<br><button class="btn use" type="button">Load into checker</button></li>').join('');
+});
+$('sugg').addEventListener('click',e=>{
+  const btn=e.target.closest('.use'); if(!btn) return;
+  selected.clear(); btn.closest('li').dataset.line.split(' ').forEach(n=>selected.add(Number(n)));
+  refresh(); window.scrollTo({top:0,behavior:'smooth'});
+});
+
+function esc(t){return t.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
+function onData(text){
+  const {draws,problems}=parseCSV(text);
+  if(!draws.length){ showLoadError('draws.csv was found but has no valid draws.'); return; }
+  setDraws(draws); SHAPE=learnShape(); setLearned();
+  $('range').textContent=fmtDate(DRAWS[0][0])+' to '+fmtDate(DRAWS[DRAWS.length-1][0]);
+  $('count').textContent=DRAWS.length.toLocaleString('en-CA');
+  $('latest').textContent=fmtDate(DRAWS[DRAWS.length-1][0]);
+  $('latestTop').textContent='Latest draw on file: '+fmtDate(DRAWS[DRAWS.length-1][0]);
+  const w=$('dataWarn');
+  if(problems.length){ w.hidden=false; w.innerHTML='<h2>Check draws.csv</h2><p>'+problems.length+' '+(problems.length===1?'line was':'lines were')+' skipped:</p><ul>'+problems.map(p=>'<li>'+esc(p)+'</li>').join('')+'</ul>'; }
+  $('suggest').disabled=false; refresh();
+}
+function showLoadError(msg){
+  $('result').innerHTML='<div class="verdict hit"><h2>Can’t load the draw history</h2><p>'+esc(msg)+' Open this page from its GitHub Pages address (ending in github.io), not by double-clicking the file.</p></div>';
+}
+fetch('../draws.csv',{cache:'no-store'}).then(r=>{ if(!r.ok) throw new Error(r.status); return r.text(); }).then(onData).catch(()=>showLoadError('draws.csv couldn’t be read.'));
+
+
+const LS={get(k){try{return localStorage.getItem(k);}catch(e){return null;}},set(k,v){try{localStorage.setItem(k,v);}catch(e){}},del(k){try{localStorage.removeItem(k);}catch(e){}}};
+function detectRepo(){
+  const h=location.hostname;
+  if(!h.endsWith('.github.io')) return '';
+  const seg=location.pathname.split('/').filter(Boolean)[0];
+  return h.split('.')[0]+'/'+((seg&&!seg.endsWith('.html'))?seg:h);
+}
+function getRepo(){return LS.get('lm_repo')||detectRepo();}
+function openConnectPanel(){
+  const d=$('connect'); d.open=true; d.scrollIntoView({behavior:'smooth',block:'start'});
+  try{ $('connToken').focus({preventScroll:true}); }catch(e){}
+}
+function updateConn(){
+  const repo=getRepo(), tok=LS.get('lm_token'), on=!!(tok&&repo);
+  $('connRepo').value=repo;
+  $('connStatus').textContent=on?('Connected: this device can add draws to '+repo+'.'):'Not connected yet. You can still use “Copy line for GitHub” without a token.';
+  $('connLineText').textContent=on?('GitHub is connected on this device ('+repo+').'):'GitHub isn’t connected, so Refresh only reloads the file.';
+  $('openConnect').textContent=on?'Change':'Connect GitHub';
+}
+updateConn();
+$('openConnect').addEventListener('click',openConnectPanel);
+function connMsg(kind,t){ const m=$('connMsg'); m.textContent=t; m.style.color=kind==='ok'?'var(--clear-ink)':(kind==='bad'?'var(--hit-ink)':'var(--muted)'); }
+$('connSave').addEventListener('click',async()=>{
+  const repo=$('connRepo').value.trim(), tok=$('connToken').value.trim().replace(/^["']|["']$/g,'');
+  if(!/^[\w.-]+\/[\w.-]+$/.test(repo)){ connMsg('bad','The repository must look like yourname/lotto-checker (your GitHub username, a slash, the repository name).'); return; }
+  if(!tok){ connMsg('bad','Paste the token into the “Paste your token here” box first.'); return; }
+  if(!/^(github_pat_|ghp_|gho_|ghu_|ghs_)/.test(tok)){ connMsg('bad','That doesn’t look like a GitHub token. A token starts with github_pat_ (or ghp_). Copy it again from GitHub; it’s only shown once, right after you generate it.'); return; }
+  const btn=$('connSave'); btn.disabled=true; connMsg('info','Checking the token with GitHub…');
+  try{
+    const r=await fetch('https://api.github.com/repos/'+repo,{headers:ghHeaders(tok),cache:'no-store'});
+    if(r.status===401){ connMsg('bad','GitHub didn’t accept this token. It may have been copied incompletely, or it was replaced or deleted. Generate or copy it again. Nothing was saved.'); return; }
+    if(r.status===404||r.status===403){ connMsg('bad','This token can’t see '+repo+'. Check the repository name, and that the token’s Repository access includes this repository. Nothing was saved.'); return; }
+    if(!r.ok){ connMsg('bad','GitHub returned an error ('+r.status+'). Nothing was saved.'); return; }
+    LS.set('lm_repo',repo); LS.set('lm_token',tok); $('connToken').value=''; updateConn();
+    connMsg('ok','Token accepted and saved on this device. Refresh draws and Add draw will use it. (Refresh also needs Actions set to Read and write on the token.)');
+  }catch(e){
+    LS.set('lm_repo',repo); LS.set('lm_token',tok); $('connToken').value=''; updateConn();
+    connMsg('info','Saved, but couldn’t reach GitHub to test it. Check your connection, then press Refresh draws.');
+  }finally{ btn.disabled=false; }
+});
+$('connRemove').addEventListener('click',()=>{ LS.del('lm_token'); $('connToken').value=''; updateConn(); connMsg('info','Token removed from this device.'); });
+
+function b64decode(b){ const bin=atob(b.replace(/\s/g,'')); return new TextDecoder().decode(Uint8Array.from(bin,c=>c.charCodeAt(0))); }
+function apiProblem(code){
+  if(code===401) return 'GitHub didn’t accept the token. Check that it was copied in full and hasn’t expired.';
+  if(code===403) return 'The token isn’t allowed to do that. On GitHub, open this token and check that its repository access includes this repository and that Actions is Read and write. (GitHub also returns this if you’ve sent too many requests; wait a few minutes.)';
+  if(code===404) return 'GitHub can’t find that repository or draws.csv, or the token can’t see it. Check the repository name and the token’s repository access.';
+  return 'GitHub returned an error ('+code+').';
+}
+const POLL_MS=window.LM_POLL_MS||4000, POLL_TRIES=window.LM_POLL_TRIES||50;   // about 3 minutes
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+function ghHeaders(token){return {Authorization:'Bearer '+token,Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'};}
+function apiErr(code,what){ const e=new Error(what||apiProblem(code)); e.api=true; return e; }
+function rstatus(kind,title,msg,link,showConnect){
+  $('refreshStatus').innerHTML='<div class="verdict '+kind+'"><h3>'+esc(title)+'</h3><p>'+esc(msg)+(link?' <a href="'+esc(link)+'" target="_blank" rel="noopener">See the run</a>':'')+'</p>'+(showConnect?'<button type="button" class="linkbtn" data-act="connect" style="color:inherit">Open connection settings</button>':'')+'</div>';
+}
+$('refreshStatus').addEventListener('click',e=>{ if(e.target.closest('[data-act="connect"]')) openConnectPanel(); });
+$('refreshOfficial').checked=LS.get('lm_req_official')==='1';
+$('refreshOfficial').addEventListener('change',()=>LS.set('lm_req_official',$('refreshOfficial').checked?'1':'0'));
+async function readCsvFromGitHub(repo,token){
+  const g=await fetch('https://api.github.com/repos/'+repo+'/contents/draws.csv',{headers:ghHeaders(token),cache:'no-store'});
+  if(!g.ok) throw apiErr(g.status);
+  return b64decode((await g.json()).content);
+}
+function newSince(before){ return DRAWS.filter(d=>!before.has(d[0])).map(d=>d[0]); }
+$('refreshBtn').addEventListener('click',async()=>{
+  const btn=$('refreshBtn'), label=btn.textContent, before=new Set(DRAWS.map(d=>d[0]));
+  btn.disabled=true; $('refreshStatus').innerHTML='';
+  const repo=getRepo(), tok=LS.get('lm_token');
+  try{
+    if(!tok||!repo){
+      btn.textContent='Reloading…';
+      const r=await fetch('../draws.csv',{cache:'no-store'}); if(!r.ok) throw new Error('read');
+      onData(await r.text());
+      const add=newSince(before);
+      rstatus(add.length?'clear':'wait',add.length?'Draws reloaded':'Already up to date',
+        add.length?('New on file: '+add.map(fmtDate).join('; ')+'.'):'No new draws in the file. To fetch new results automatically, press “Connect GitHub” under the Refresh button and set up the checker from the guide.');
+      return;
+    }
+    const H=ghHeaders(tok);
+    btn.textContent='Starting…'; rstatus('wait','Starting the check','Asking GitHub to look for new draws. This takes about a minute.');
+    const info=await fetch('https://api.github.com/repos/'+repo,{headers:H,cache:'no-store'});
+    if(!info.ok) throw apiErr(info.status);
+    const branch=(await info.json()).default_branch||'main';
+    const t0=Date.now();
+    const d=await fetch('https://api.github.com/repos/'+repo+'/actions/workflows/update-draws.yml/dispatches',{method:'POST',headers:{...H,'Content-Type':'application/json'},
+      body:JSON.stringify({ref:branch,inputs:{dry_run:'false',require_official:$('refreshOfficial').checked?'true':'false'}})});
+    if(d.status!==204){
+      let said=''; try{ said=((await d.json()).message||'').trim(); }catch(e){}
+      const tail=said?(' GitHub’s exact message: “'+said.replace(/[“”]/g,'"')+'”.'):'';
+      if(d.status===404) throw apiErr(404,'GitHub can’t find the “Update draws” workflow in '+repo+'. Check that .github/workflows/update-draws.yml exists in the main branch and that the repository name is exactly right.'+tail);
+      if(d.status===403){
+        let why='The token can’t start workflows. On GitHub, open this exact token and check: Repository access includes '+repo+', and under Repository permissions Actions is “Read and write” (then click Update). Also check Settings, Actions, General allows actions to run. If you created a new token, paste it into the Connect panel and save it here.';
+        if(/disabled/i.test(said)) why='GitHub says Actions are turned off for this repository. Open Settings, Actions, General, and allow actions to run.';
+        throw apiErr(403,why+tail);
+      }
+      if(d.status===422) throw apiErr(422,'GitHub wouldn’t start the workflow. Check that update-draws.yml is the version from the guide, including the “workflow_dispatch” section.'+tail);
+      throw apiErr(d.status,apiProblem(d.status)+tail);
+    }
+    btn.textContent='Checking…';
+    let run=null;
+    for(let i=0;i<POLL_TRIES;i++){
+      await sleep(POLL_MS);
+      const rr=await fetch('https://api.github.com/repos/'+repo+'/actions/workflows/update-draws.yml/runs?event=workflow_dispatch&per_page=5',{headers:H,cache:'no-store'});
+      if(!rr.ok) throw apiErr(rr.status);
+      const list=(await rr.json()).workflow_runs||[];
+      run=list.find(x=>Date.parse(x.created_at)>=t0-30000)||null;
+      if(run){ rstatus('wait','Checking for new draws',run.status==='completed'?'Finishing up…':'GitHub is reading the results sites now. This usually takes under a minute.',run.html_url); if(run.status==='completed') break; }
+    }
+    const fresh=await readCsvFromGitHub(repo,tok); onData(fresh);
+    const add=newSince(before);
+    if(!run||run.status!=='completed'){
+      rstatus('wait','Still working','The check hasn’t finished yet. Wait a minute and press Refresh draws again.',run&&run.html_url);
+    }else if(run.conclusion!=='success'){
+      rstatus('hit','The check didn’t finish','GitHub reported “'+run.conclusion+'”. Nothing was added by this run.',run.html_url);
+    }else if(add.length){
+      rstatus('clear','Added '+add.length+' new '+(add.length===1?'draw':'draws'),add.map(fmtDate).join('; ')+'. These were agreed by several sources and saved to draws.csv.',run.html_url);
+    }else{
+      rstatus('wait','No new verified draws yet','The sources may not have published the latest draw, or they don’t all show the same numbers. Try again later.',run.html_url);
+    }
+  }catch(e){
+    rstatus('hit','Couldn’t refresh',e.api?e.message:'Couldn’t reach GitHub. Check your connection and try again.',null,!!(e.api&&/token|permission|repository/i.test(e.message)));
+  }finally{ btn.disabled=false; btn.textContent=label; }
+});
+
+function rowHtml(text){
+  const nums=parseLine(text);
+  const err=validate(nums);
+  if(err) return '<li><b>'+text.trim().replace(/[<>&]/g,'')+'</b><br>Can’t check this one. '+err+'</li>';
+  const a=analyze(nums);
+  if(a.exact.length) return '<li class="hit"><b>'+a.line.join(' ')+'</b><br>Drawn before: '+datesList(a.exact)+'.</li>';
+  return '<li class="clear"><b>'+a.line.join(' ')+'</b><br>Never drawn. Closest past draw matched '+a.best+' of 7.</li>';
+}
+$('checkMany').addEventListener('click',()=>{
+  if(!DRAWS.length) return;
+  const lines=$('many').value.split(/\n/).filter(l=>l.trim());
+  $('rows').innerHTML=lines.length?lines.map(rowHtml).join(''):'<li>Add at least one line of seven numbers first.</li>';
+});
+$('clearMany').addEventListener('click',()=>{$('many').value=''; $('rows').innerHTML='';});
+</script>
+</body>
+</html>
+ -->
+
+
+<!-- <!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Lotto Max checker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+  color-scheme:light;
+  --paper:#EAF1F4; --card:#FFFFFF; --ink:#14263B; --muted:#4F6377; --line:#C2D2DC;
+  --pick:#14263B; --pick-ink:#FFFFFF; --focus:#0B6BCB;
+  --hit-bg:#FCE4E1; --hit-ink:#85180F; --hit-line:#E7A39B;
+  --clear-bg:#DDF2E8; --clear-ink:#0E5A43; --clear-line:#9ED2BB;
+  --note-bg:#F3F7FA;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --paper:#0D1924; --card:#15283A; --ink:#E7EEF4; --muted:#9FB3C4; --line:#2C4458;
+    --pick:#E7EEF4; --pick-ink:#0D1924; --focus:#6CB6FF;
+    --hit-bg:#3B1C1A; --hit-ink:#FFB9B0; --hit-line:#7A3A35;
+    --clear-bg:#12372C; --clear-ink:#93E5C7; --clear-line:#2B6B58;
+    --note-bg:#112233;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --paper:#0D1924; --card:#15283A; --ink:#E7EEF4; --muted:#9FB3C4; --line:#2C4458;
+  --pick:#E7EEF4; --pick-ink:#0D1924; --focus:#6CB6FF;
+  --hit-bg:#3B1C1A; --hit-ink:#FFB9B0; --hit-line:#7A3A35;
+  --clear-bg:#12372C; --clear-ink:#93E5C7; --clear-line:#2B6B58;
+  --note-bg:#112233;
+}
+html{scroll-padding-top:env(safe-area-inset-top,0px);}
+*,*::before,*::after{box-sizing:inherit;}
+body{
+  margin:0; background:var(--paper); color:var(--ink);
+  font-family:"Atkinson Hyperlegible",system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  font-size:1.0625rem; line-height:1.5;
+}
+main{max-width:34rem; margin:0 auto; padding:1.5rem 1rem 3rem;}
+.navlink{margin:-1rem 0 1.25rem; font-size:.97rem;}
+.navlink a{color:var(--ink); font-weight:700;}
+.navlink a:focus-visible{outline:3px solid var(--focus); outline-offset:2px;}
+h1{font-size:1.9rem; line-height:1.15; margin:0 0 .5rem; font-weight:700; letter-spacing:-.01em;}
+.lede{margin:0 0 1.5rem; color:var(--muted); max-width:30rem;}
+.slip{background:var(--card); border:1px solid var(--line); border-radius:14px; padding:1rem;}
+.line-row{display:flex; align-items:center; gap:.5rem; margin-bottom:1rem;}
+.slots{display:grid; grid-template-columns:repeat(7,1fr); gap:.35rem; flex:1;}
+.slot{
+  height:2.6rem; border-radius:8px; border:1.5px dashed var(--line);
+  display:flex; align-items:center; justify-content:center; font-weight:700; font-size:1.1rem;
+  font-variant-numeric:tabular-nums;
+}
+.slot.filled{border-style:solid; border-color:var(--pick); background:var(--pick); color:var(--pick-ink);}
+.grid{display:grid; grid-template-columns:repeat(7,1fr); gap:.45rem;}
+.num{
+  appearance:none; font:inherit; font-weight:700; font-variant-numeric:tabular-nums;
+  min-height:2.75rem; border-radius:999px; border:1.5px solid var(--line);
+  background:transparent; color:var(--ink); cursor:pointer; padding:0;
+  transition:background-color .12s, color .12s, border-color .12s;
+}
+.num:hover{border-color:var(--ink);}
+.num[aria-pressed="true"]{background:var(--pick); border-color:var(--pick); color:var(--pick-ink);}
+.num:focus-visible,.btn:focus-visible,textarea:focus-visible{outline:3px solid var(--focus); outline-offset:2px;}
+.btn{
+  font:inherit; font-weight:700; border:1.5px solid var(--ink); background:transparent; color:var(--ink);
+  border-radius:10px; padding:.55rem .9rem; min-height:2.75rem; cursor:pointer;
+}
+.btn:hover{background:var(--ink); color:var(--card);}
+.btn.primary{background:var(--ink); color:var(--card);}
+.btn.primary:hover{opacity:.9;}
+.hint{margin:.75rem 0 0; font-size:.95rem; color:var(--muted);}
+#result{margin-top:1.25rem;}
+.verdict{border-radius:14px; padding:1rem 1.1rem; border:1.5px solid var(--line); background:var(--card);}
+.verdict h2{margin:0 0 .25rem; font-size:1.35rem; line-height:1.25;}
+.verdict p{margin:.25rem 0 0;}
+.verdict.hit{background:var(--hit-bg); color:var(--hit-ink); border-color:var(--hit-line);}
+.verdict.clear{background:var(--clear-bg); color:var(--clear-ink); border-color:var(--clear-line);}
+.verdict.wait{color:var(--muted);}
+.detail{margin-top:.9rem; background:var(--note-bg); border:1px solid var(--line); border-radius:12px; padding:.9rem 1rem; font-size:.97rem;}
+.detail h3{margin:0 0 .5rem; font-size:1rem;}
+.detail p{margin:.35rem 0 0;}
+.bars{display:grid; grid-template-columns:auto 1fr auto; gap:.3rem .6rem; align-items:center; margin-top:.5rem;}
+.bar{height:.6rem; border-radius:999px; background:var(--line); overflow:hidden;}
+.bar i{display:block; height:100%; background:var(--ink); border-radius:999px;}
+.mono{font-variant-numeric:tabular-nums;}
+section.many{margin-top:2rem;}
+section.many h2{font-size:1.25rem; margin:0 0 .25rem;}
+textarea{
+  width:100%; min-height:7.5rem; font:inherit; font-variant-numeric:tabular-nums; color:var(--ink);
+  background:var(--card); border:1.5px solid var(--line); border-radius:12px; padding:.7rem .8rem; resize:vertical;
+}
+.actions{display:flex; gap:.5rem; margin-top:.6rem;}
+.rows{list-style:none; margin:1rem 0 0; padding:0; display:grid; gap:.5rem;}
+.rows li{border:1.5px solid var(--line); border-radius:12px; padding:.6rem .8rem; background:var(--card);}
+.rows li.hit{background:var(--hit-bg); color:var(--hit-ink); border-color:var(--hit-line);}
+.rows li.clear{background:var(--clear-bg); color:var(--clear-ink); border-color:var(--clear-line);}
+.rows b{font-variant-numeric:tabular-nums;}
+#dataWarn{margin-top:1.25rem;} #dataWarn h2{margin:0 0 .25rem; font-size:1.15rem;} #dataWarn ul{margin:.25rem 0 0; padding-left:1.2rem;} #dataWarn[hidden]{display:none;}
+section.add{margin-top:2rem;}
+section.add h2{font-size:1.25rem; margin:0 0 .25rem;}
+.field{display:grid; grid-template-columns:minmax(0,1fr); gap:.25rem; margin:.6rem 0;}
+.field label{font-weight:700; font-size:.97rem;}
+.field input{box-sizing:border-box; font:inherit; color:var(--ink); background:var(--card); border:1.5px solid var(--line); border-radius:10px; padding:.6rem .7rem; min-height:2.75rem; width:100%; font-variant-numeric:tabular-nums;}
+.field input:focus-visible{outline:3px solid var(--focus); outline-offset:2px;}
+#addCheck,#addStatus{margin-top:.75rem;}
+.refresh{display:flex; align-items:center; justify-content:space-between; gap:.75rem; margin:0 0 1rem;}
+.refresh span{color:var(--muted); font-size:.97rem;}
+.refresh .btn{flex:none;}
+#refreshStatus{margin:-.25rem 0 1rem;}
+.connline{margin:-.4rem 0 1rem; font-size:.95rem; color:var(--muted);}
+.linkbtn{appearance:none; background:none; border:0; padding:.35rem 0; font:inherit; font-weight:700; color:var(--ink); text-decoration:underline; cursor:pointer;}
+.linkbtn:focus-visible{outline:3px solid var(--focus); outline-offset:2px;}
+#connMsg{margin:.6rem 0 0; font-weight:700;}
+#refreshStatus .verdict{padding:.7rem .9rem;}
+#refreshStatus h3{margin:0 0 .2rem; font-size:1.05rem;}
+#refreshStatus a{color:inherit; font-weight:700;}
+.verify{margin:.9rem 0 .2rem; border:1.5px solid var(--line); border-radius:12px; padding:.75rem .9rem; background:var(--card);}
+.verify p{margin:0 0 .5rem; font-size:.97rem;}
+.verify .links{display:flex; flex-wrap:wrap; gap:.5rem; margin-bottom:.6rem;}
+a.btn{display:inline-flex; align-items:center; text-decoration:none;}
+a.btn:hover{background:var(--ink); color:var(--card);}
+a.btn:focus-visible{outline:3px solid var(--focus); outline-offset:2px;}
+.tick{display:flex; gap:.6rem; align-items:flex-start; font-size:.98rem;}
+.tick input{width:1.4rem; height:1.4rem; margin-top:.1rem; flex:none; accent-color:var(--pick);}
+#addCheck .verdict,#addStatus .verdict{padding:.7rem .9rem;}
+#addCheck h3,#addStatus h3{margin:0 0 .2rem; font-size:1.05rem;}
+#addCheck ul{margin:.2rem 0 0; padding-left:1.2rem;}
+details.connect{margin-top:1rem; background:var(--note-bg); border:1px solid var(--line); border-radius:12px; padding:.7rem .9rem;}
+details.connect summary{cursor:pointer; font-weight:700;}
+details.connect summary:focus-visible{outline:3px solid var(--focus); outline-offset:2px;}
+details.connect ol{padding-left:1.2rem; margin:.6rem 0;}
+details.connect li{margin:.25rem 0;}
+details.connect a{color:var(--ink);}
+section.suggest{margin-top:2rem;}
+section.suggest h2{font-size:1.25rem; margin:0 0 .25rem;}
+.opt{display:flex; gap:.6rem; align-items:flex-start; margin:.5rem 0; font-size:.98rem;}
+.opt input{width:1.25rem; height:1.25rem; margin-top:.15rem; accent-color:var(--pick);}
+select{font:inherit; color:var(--ink); background:var(--card); border:1.5px solid var(--ink); border-radius:10px; padding:.5rem .6rem; min-height:2.75rem;}
+select:focus-visible{outline:3px solid var(--focus); outline-offset:2px;}
+.rows li .use{margin-top:.4rem; min-height:2.4rem; padding:.3rem .7rem; font-size:.95rem;}
+.learned{font-size:.92rem; color:var(--muted); margin:.5rem 0 0;}
+footer{margin-top:2rem; font-size:.9rem; color:var(--muted);}
+footer p{margin:.4rem 0 0;}
+@media (prefers-reduced-motion: reduce){.num{transition:none;}}
+</style>
+</head>
+<body>
+<main>
+  <h1>Has this line won before?</h1>
+  <p class="lede">Tap seven numbers from 1 to 52. We compare your line with every Lotto Max main draw on file.</p>
+  <p class="navlink"><a href="stats.html">Statistics dashboard</a></p>
+
+  <div class="refresh">
+    <span id="latestTop">Loading the draw history…</span>
+    <button class="btn" id="refreshBtn" type="button">Refresh draws</button>
+  </div>
+  <p class="connline"><span id="connLineText"></span> <button type="button" class="linkbtn" id="openConnect">Connect GitHub</button></p>
+  <div id="refreshStatus" aria-live="polite"></div>
+
+  <div class="slip">
+    <div class="line-row">
+      <div class="slots" id="slots" aria-label="Your line"></div>
+      <button class="btn" id="clear" type="button">Clear</button>
+    </div>
+    <div class="grid" id="grid" role="group" aria-label="Numbers 1 to 52"></div>
+    <p class="hint" id="hint">Pick 7 numbers.</p>
+  </div>
+
+  <div class="verdict hit" id="dataWarn" role="alert" hidden></div>
+
+  <div id="result" aria-live="polite"><div class="verdict wait"><h2>Loading the draw history</h2></div></div>
+
+  <section class="suggest">
+    <h2>Suggest lines</h2>
+    <p class="hint" style="margin-top:0">Builds lines that look like typical draws, using the total, odd/even mix and spread learned from the past draws. Every line skips combinations that were already drawn. This is not a prediction: every line has the same 1 in 133,784,560 chance.</p>
+    <label class="opt"><input type="checkbox" id="optSpread" checked><span>Avoid birthday-heavy lines (at least 3 numbers above 31), so you’re less likely to share a prize</span></label>
+    <label class="opt"><input type="checkbox" id="optFreq"><span>Lean toward numbers drawn more often (no proven benefit)</span></label>
+    <div class="actions">
+      <select id="howMany" aria-label="How many lines"><option value="3">3 lines</option><option value="5" selected>5 lines</option><option value="10">10 lines</option></select>
+      <button class="btn primary" id="suggest" type="button" disabled>Suggest lines</button>
+    </div>
+    <p class="learned" id="learned"></p>
+    <ul class="rows" id="sugg"></ul>
+  </section>
+
+  <section class="many">
+    <h2>Check several lines at once</h2>
+    <p class="hint" style="margin-top:0">Put one line on each row. Separate the numbers with spaces, commas or dashes, in any order.</p>
+    <textarea id="many" spellcheck="false" placeholder="7 12 19 33 41 45 50&#10;3, 9, 14, 22, 36, 40, 52"></textarea>
+    <div class="actions"><button class="btn primary" id="checkMany" type="button">Check lines</button><button class="btn" id="clearMany" type="button">Clear</button></div>
+    <ul class="rows" id="rows"></ul>
+  </section>
+
+  <section class="add">
+    <h2>Add a new draw</h2>
+    <p class="hint" style="margin-top:0">Nothing is added until the entry passes every check, you’ve retyped it, and you’ve confirmed it against the official result.</p>
+    <div class="field"><label for="addDate">Draw date</label><input id="addDate" type="date"></div>
+    <div class="field"><label for="addMain">Seven main numbers</label><input id="addMain" type="text" inputmode="numeric" autocomplete="off" placeholder="3 8 19 27 41 44 50"></div>
+    <div class="field"><label for="addBonus">Bonus number</label><input id="addBonus" type="text" inputmode="numeric" autocomplete="off" placeholder="12"></div>
+    <div class="field"><label for="addConfirm">Retype to confirm</label><input id="addConfirm" type="text" inputmode="numeric" autocomplete="off" placeholder="All eight numbers again: seven main, then the bonus"></div>
+    <div class="verify">
+      <p><b>Compare with the official result before adding.</b> Open an official page, find the draw date, and check every number.</p>
+      <div class="links">
+        <a class="btn" id="linkOLG" href="https://www.olg.ca/en/lottery/winning-numbers-results.html" target="_blank" rel="noopener">OLG results</a>
+        <a class="btn" id="linkWCLC" href="https://www.wclc.com/display-on/display-on-downloads/lotto-max-since-inception.htm" target="_blank" rel="noopener">WCLC history</a>
+      </div>
+      <label class="tick"><input type="checkbox" id="addVerified"><span>I compared the date and all eight numbers with the official result, and they match.</span></label>
+    </div>
+    <div id="addCheck" aria-live="polite"></div>
+    <div class="actions"><button class="btn primary" id="addGo" type="button">Check and add draw</button><button class="btn" id="addCopy" type="button">Copy line for GitHub</button></div>
+    <div id="addStatus" aria-live="polite"></div>
+
+    <details class="connect" id="connect">
+      <summary>Connect GitHub for one-click adding (one time per device)</summary>
+      <p id="connStatus" class="hint"></p>
+      <ol>
+        <li>Open <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">GitHub’s new token page</a> and sign in.</li>
+        <li>Name it “Lotto checker”, pick an expiry date, and under <b>Repository access</b> choose <b>Only select repositories</b>, then your lotto repository.</li>
+        <li>Under <b>Permissions</b>, then <b>Repository permissions</b>, set <b>Contents</b> to <b>Read and write</b>. To use the <b>Refresh draws</b> button, also set <b>Actions</b> to <b>Read and write</b>. Leave everything else off.</li>
+        <li>Click <b>Generate token</b>, copy it, and paste it below.</li>
+      </ol>
+      <div class="field"><label for="connRepo">Repository (owner/name)</label><input id="connRepo" type="text" autocomplete="off" spellcheck="false" placeholder="yourname/lotto-checker"></div>
+      <div class="field"><label for="connToken">Paste your token here</label><input id="connToken" type="password" autocomplete="off" spellcheck="false" placeholder="github_pat_…"></div>
+      <div class="actions"><button class="btn primary" id="connSave" type="button">Save on this device</button><button class="btn" id="connRemove" type="button">Remove token</button></div>
+      <p id="connMsg" role="status" aria-live="polite"></p>
+      <p class="hint">The Refresh draws button at the top and the Add draw button below both use whatever token is saved here. Use the same web address and browser each time, because the token is saved per address and per browser (a private window forgets it).</p>
+      <label class="opt"><input type="checkbox" id="refreshOfficial"><span>When refreshing, also compare with the official WCLC page when it can be read. (It currently blocks automated reading, so this has no effect.)</span></label>
+      <p class="hint">The token is stored only in this browser on this device. Anyone who has it can change files in that one repository, so keep it private and don’t paste it anywhere else.</p>
+    </details>
+  </section>
+
+  <footer>
+    <p>History: <span id="count"></span> main draws, <span id="range"></span>. Latest draw on file: <span id="latest"></span>. Bonus numbers don’t count toward a match.</p>
+    <p>The numbers were compiled from public archives and spot-checked against published results. For a ticket you hold, confirm with OLG.</p>
+    <p>A line that was drawn before is no more or less likely to come up again. Every draw is independent.</p>
+  </footer>
+</main>
+
+<script>
+let DRAWS=[];
+/*LOGIC_START*/
+const MAXN=52, PICKS=7;
+const POOL_50_FROM='2019-05-14', POOL_52_FROM='2026-04-14';
+const byKey=new Map();
+function setDraws(arr){
+  DRAWS=arr; byKey.clear();
+  DRAWS.forEach((d,i)=>{ const k=d.slice(1,8).join('-'); if(!byKey.has(k)) byKey.set(k,[]); byKey.get(k).push(i); });
+}
+function validDate(s){
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(s)) return false;
+  const [y,m,d]=s.split('-').map(Number), t=new Date(Date.UTC(y,m-1,d));
+  return t.getUTCFullYear()===y&&t.getUTCMonth()===m-1&&t.getUTCDate()===d;
+}
+function parseCSV(text){
+  const draws=[], problems=[], dates=new Set();
+  text.split(/\r?\n/).forEach((raw,i)=>{
+    const line=raw.trim(); if(!line||line.startsWith('#')||/^date\s*,/i.test(line)) return;
+    const where='Line '+(i+1)+' ('+line.slice(0,40)+')';
+    const f=line.split(',').map(x=>x.trim());
+    if(f.length!==9){problems.push(where+': expected 9 values (date, seven numbers, bonus) but found '+f.length+'.'); return;}
+    if(!validDate(f[0])){problems.push(where+': the date must look like 2026-12-01.'); return;}
+    const n=f.slice(1).map(Number);
+    if(n.some(x=>!Number.isInteger(x))){problems.push(where+': every number must be a whole number.'); return;}
+    const main=n.slice(0,7).sort((a,b)=>a-b), bonus=n[7];
+    const top=f[0]>=POOL_52_FROM?52:(f[0]>=POOL_50_FROM?50:49);
+    if(main.some(x=>x<1||x>top)||bonus<1||bonus>top){problems.push(where+': numbers must be between 1 and '+top+' for a draw on that date.'); return;}
+    if(new Set(main).size!==7){problems.push(where+': the seven main numbers must all be different.'); return;}
+    if(main.includes(bonus)){problems.push(where+': the bonus can’t be one of the seven main numbers.'); return;}
+    if(dates.has(f[0])){problems.push(where+': that date is already listed.'); return;}
+    dates.add(f[0]); draws.push([f[0],...main,bonus]);
+  });
+  draws.sort((a,b)=>a[0]<b[0]?-1:1);
+  return {draws,problems};
+}
+function fmtDate(s){
+  const [y,m,d]=s.split('-').map(Number);
+  return new Date(Date.UTC(y,m-1,d)).toLocaleDateString('en-CA',{weekday:'short',year:'numeric',month:'short',day:'numeric',timeZone:'UTC'});
+}
+function validate(nums){
+  if(nums.length!==PICKS) return 'Use exactly seven numbers.';
+  if(nums.some(n=>!Number.isInteger(n)||n<1||n>MAXN)) return 'Numbers must be between 1 and 52.';
+  if(new Set(nums).size!==PICKS) return 'Each number can only appear once.';
+  return null;
+}
+function analyze(nums){
+  const line=[...nums].sort((a,b)=>a-b);
+  const sel=new Set(line);
+  const exact=(byKey.get(line.join('-'))||[]).map(i=>DRAWS[i]);
+  const dist=new Array(PICKS+1).fill(0);
+  let best=-1, bestDraws=[];
+  DRAWS.forEach(d=>{
+    let c=0; for(let j=1;j<=PICKS;j++) if(sel.has(d[j])) c++;
+    dist[c]++;
+    if(c>best){best=c;bestDraws=[d];} else if(c===best){bestDraws.push(d);}
+  });
+  const mx=line[PICKS-1];
+  const since=mx>=51?POOL_52_FROM:(mx===50?POOL_50_FROM:null);
+  const eligible=since?DRAWS.filter(d=>d[0]>=since).length:DRAWS.length;
+  return {line,exact,dist,best,bestDraws,since,eligible,mx};
+}
+function parseLine(text){
+  const m=text.match(/\d+/g)||[];
+  return m.map(Number);
+}
+
+function pct(arr,p){const a=[...arr].sort((x,y)=>x-y); return a[Math.min(a.length-1,Math.max(0,Math.round(p*(a.length-1))))];}
+function shapeOf(line,scale){
+  const sum=line.reduce((a,b)=>a+b,0)*scale;
+  const odd=line.filter(n=>n%2).length;
+  let cons=0; for(let i=1;i<line.length;i++) if(line[i]-line[i-1]===1) cons++;
+  const dec={}; line.forEach(n=>{const k=Math.floor(n/10); dec[k]=(dec[k]||0)+1;});
+  return {sum,odd,cons,maxDec:Math.max(...Object.values(dec))};
+}
+function learnShape(){
+  const era=DRAWS.filter(d=>d[0]>=POOL_50_FROM&&d[0]<POOL_52_FROM);
+  const scale=53/51; // mean of 7 numbers from 1-52 vs 1-50
+  const sh=era.map(d=>shapeOf(d.slice(1,8),scale));
+  const oddShare=new Array(8).fill(0); sh.forEach(x=>oddShare[x.odd]++);
+  const oddOK=new Set(); oddShare.forEach((c,k)=>{ if(c/sh.length>=0.05) oddOK.add(k); });
+  const freq=new Array(MAXN+1).fill(0); era.forEach(d=>{for(let j=1;j<=7;j++) freq[d[j]]++;});
+  const mean=freq.slice(1,51).reduce((a,b)=>a+b,0)/50;
+  return {
+    n:era.length, sumLo:Math.round(pct(sh.map(x=>x.sum),.05)), sumHi:Math.round(pct(sh.map(x=>x.sum),.95)),
+    oddOK, consMax:pct(sh.map(x=>x.cons),.95), decMax:pct(sh.map(x=>x.maxDec),.95),
+    weight:n=>n>50?1:0.8+0.2*(freq[n]/mean)   // heavily shrunk toward equal
+  };
+}
+function pickWeighted(weights){
+  const pool=[]; for(let n=1;n<=MAXN;n++) pool.push(n);
+  const out=[];
+  for(let k=0;k<PICKS;k++){
+    let tot=0; pool.forEach(n=>tot+=weights[n]);
+    let r=Math.random()*tot, idx=0;
+    for(;idx<pool.length;idx++){ r-=weights[pool[idx]]; if(r<=0) break; }
+    out.push(pool.splice(Math.min(idx,pool.length-1),1)[0]);
+  }
+  return out.sort((a,b)=>a-b);
+}
+function makeLines(count,opts,shape){
+  const w={}; for(let n=1;n<=MAXN;n++) w[n]=opts.freq?shape.weight(n):1;
+  const made=[], seen=new Set(); let tries=0;
+  while(made.length<count && tries<200000){
+    tries++;
+    const line=pickWeighted(w), key=line.join('-');
+    if(seen.has(key)||byKey.has(key)) continue;
+    const x=shapeOf(line,1);
+    if(x.sum<shape.sumLo||x.sum>shape.sumHi) continue;
+    if(!shape.oddOK.has(x.odd)||x.cons>shape.consMax||x.maxDec>shape.decMax) continue;
+    if(opts.spread && line.filter(n=>n>31).length<3) continue;
+    seen.add(key); made.push(line);
+  }
+  return made;
+}
+
+function expectedDraws(fromExcl,toExcl){
+  const out=[]; const [y,m,d]=fromExcl.split('-').map(Number);
+  let t=Date.UTC(y,m-1,d)+864e5; const end=Date.parse(toExcl+'T00:00:00Z');
+  for(;t<end;t+=864e5){
+    const dt=new Date(t), s=dt.toISOString().slice(0,10), dow=dt.getUTCDay();
+    const ok=s>=POOL_50_FROM?(dow===2||dow===5):(dow===5);
+    if(ok&&s>=DRAWS[0][0]) out.push(s);
+  }
+  return out;
+}
+function validateDraw(dateStr,mainText,bonusText,todayStr){
+  const errors=[],warnings=[]; const date=(dateStr||'').trim();
+  const dateOK=validDate(date);
+  if(!dateOK) errors.push('Pick the draw date.');
+  else{
+    if(todayStr&&date>todayStr) errors.push('That date is in the future.');
+    if(DRAWS.some(d=>d[0]===date)) errors.push('A draw for '+fmtDate(date)+' is already on file.');
+  }
+  const top=dateOK?(date>=POOL_52_FROM?52:(date>=POOL_50_FROM?50:49)):52;
+  const main=parseLine(mainText||''), bon=parseLine(bonusText||'');
+  if(main.length!==7) errors.push('Enter exactly seven main numbers (you have '+main.length+').');
+  else{
+    if(main.some(n=>n<1||n>top)) errors.push('Main numbers must be between 1 and '+top+(dateOK?' for a draw on that date.':'.'));
+    if(new Set(main).size!==7) errors.push('The seven main numbers must all be different.');
+  }
+  if(bon.length!==1) errors.push('Enter one bonus number.');
+  else{
+    if(bon[0]<1||bon[0]>top) errors.push('The bonus must be between 1 and '+top+'.');
+    if(main.includes(bon[0])) errors.push('The bonus can’t be one of the seven main numbers.');
+  }
+  if(errors.length) return {errors,warnings,draw:null,line:null};
+  const sorted=[...main].sort((a,b)=>a-b);
+  const draw=[date,...sorted,bon[0]];
+  const dow=new Date(date+'T00:00:00Z').getUTCDay();
+  const normal=date>=POOL_50_FROM?(dow===2||dow===5):(dow===5);
+  if(!normal) warnings.push(fmtDate(date)+' isn’t a normal draw day (Tuesday or Friday). Double-check the date.');
+  const same=byKey.get(sorted.join('-'));
+  if(same) warnings.push('These exact seven numbers were already drawn on '+same.map(i=>fmtDate(DRAWS[i][0])).join(' and ')+'. Double-check the numbers.');
+  const last=DRAWS[DRAWS.length-1][0];
+  if(date>last){ const miss=expectedDraws(last,date); if(miss.length) warnings.push('Earlier draws are missing from the file: '+miss.map(fmtDate).join('; ')+'.'); }
+  return {errors,warnings,draw,line:draw.join(',')};
+}
+/*LOGIC_END*/
+
+const $=id=>document.getElementById(id);
+const selected=new Set();
+
+const grid=$('grid'), slots=$('slots');
+for(let n=1;n<=MAXN;n++){
+  const b=document.createElement('button');
+  b.type='button'; b.className='num'; b.textContent=n; b.setAttribute('aria-pressed','false'); b.setAttribute('aria-label','Number '+n);
+  b.addEventListener('click',()=>toggle(n,b));
+  grid.appendChild(b);
+}
+for(let i=0;i<PICKS;i++){const s=document.createElement('div'); s.className='slot'; slots.appendChild(s);}
+
+function toggle(n,btn){
+  if(selected.has(n)){selected.delete(n);}
+  else{
+    if(selected.size>=PICKS){ $('hint').textContent='You already have seven. Tap a selected number to remove it.'; return; }
+    selected.add(n);
+  }
+  refresh();
+}
+function refresh(){
+  const arr=[...selected].sort((a,b)=>a-b);
+  [...slots.children].forEach((s,i)=>{ s.textContent=arr[i]??''; s.classList.toggle('filled',arr[i]!==undefined); });
+  [...grid.children].forEach((b,i)=>b.setAttribute('aria-pressed',selected.has(i+1)?'true':'false'));
+  const left=PICKS-arr.length;
+  $('hint').textContent=left>0?('Pick '+left+' more '+(left===1?'number.':'numbers.')):'Seven numbers picked. Tap one to swap it.';
+  render(arr);
+}
+function datesList(ds){
+  return ds.map(d=>fmtDate(d[0])+' (bonus '+d[8]+')').join('; ');
+}
+function render(arr){
+  const r=$('result');
+  if(!DRAWS.length){ r.innerHTML='<div class="verdict wait"><h2>Loading the draw history</h2></div>'; return; }
+  if(arr.length<PICKS){
+    r.innerHTML='<div class="verdict wait"><h2>Waiting for your line</h2><p>The answer shows up as soon as you pick the seventh number.</p></div>';
+    return;
+  }
+  const a=analyze(arr);
+  let html='';
+  if(a.exact.length){
+    html+='<div class="verdict hit"><h2>Yes, this line has been drawn before</h2><p>'+(a.exact.length>1?'It came up on:':'It came up on')+' <b>'+datesList(a.exact)+'</b>.</p></div>';
+  }else{
+    html+='<div class="verdict clear"><h2>No, this line has never been drawn</h2><p>None of the '+DRAWS.length.toLocaleString('en-CA')+' draws on file used exactly these seven numbers.</p></div>';
+  }
+  html+='<div class="detail"><h3>How close has it come?</h3>';
+  const bd=a.bestDraws[a.bestDraws.length-1];
+  if(a.best<PICKS){
+    html+='<p>The closest past draw matched <b>'+a.best+' of 7</b>: '+fmtDate(bd[0])+' ('+bd.slice(1,8).join(', ')+')'+(a.bestDraws.length>1?'. '+(a.bestDraws.length-1)+' other '+(a.bestDraws.length===2?'draw':'draws')+' also matched '+a.best+'.':'.')+'</p>';
+  }
+  const max=Math.max(...a.dist.slice(3));
+  html+='<div class="bars" aria-label="Past draws by number of matches">';
+  for(let k=PICKS;k>=3;k--){
+    const w=max?Math.round(a.dist[k]/max*100):0;
+    html+='<span class="mono">'+k+' of 7</span><span class="bar"><i style="width:'+w+'%"></i></span><span class="mono">'+a.dist[k]+'</span>';
+  }
+  html+='</div>';
+  if(a.since){
+    const lim=a.since===POOL_52_FROM?'51 and 52 have only been in play since April 14, 2026':'50 has only been in play since May 14, 2019';
+    html+='<p>Your line includes '+a.mx+'. '+lim+', so only '+a.eligible+' of '+DRAWS.length.toLocaleString('en-CA')+' draws could have matched it.</p>';
+  }
+  html+='</div>';
+  r.innerHTML=html;
+}
+$('clear').addEventListener('click',()=>{selected.clear(); refresh();});
+
+
+let SHAPE=null;
+function setLearned(){ $('learned').textContent='Learned from '+SHAPE.n+' draws: line total '+SHAPE.sumLo+' to '+SHAPE.sumHi+', '+[...SHAPE.oddOK].sort((a,b)=>a-b).join(', ')+' odd numbers, at most '+SHAPE.consMax+' consecutive pairs.'; }
+$('suggest').addEventListener('click',()=>{
+  const lines=makeLines(Number($('howMany').value),{spread:$('optSpread').checked,freq:$('optFreq').checked},SHAPE);
+  $('sugg').innerHTML=lines.map(l=>'<li class="clear" data-line="'+l.join(' ')+'"><b>'+l.join(' ')+'</b><br>Not drawn before.<br><button class="btn use" type="button">Load into checker</button></li>').join('');
+});
+$('sugg').addEventListener('click',e=>{
+  const btn=e.target.closest('.use'); if(!btn) return;
+  selected.clear(); btn.closest('li').dataset.line.split(' ').forEach(n=>selected.add(Number(n)));
+  refresh(); window.scrollTo({top:0,behavior:'smooth'});
+});
+
+function esc(t){return t.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
+function onData(text){
+  const {draws,problems}=parseCSV(text);
+  if(!draws.length){ showLoadError('draws.csv was found but has no valid draws.'); return; }
+  setDraws(draws); SHAPE=learnShape(); setLearned();
+  $('range').textContent=fmtDate(DRAWS[0][0])+' to '+fmtDate(DRAWS[DRAWS.length-1][0]);
+  $('count').textContent=DRAWS.length.toLocaleString('en-CA');
+  $('latest').textContent=fmtDate(DRAWS[DRAWS.length-1][0]);
+  $('latestTop').textContent='Latest draw on file: '+fmtDate(DRAWS[DRAWS.length-1][0]);
+  const w=$('dataWarn');
+  if(problems.length){ w.hidden=false; w.innerHTML='<h2>Check draws.csv</h2><p>'+problems.length+' '+(problems.length===1?'line was':'lines were')+' skipped:</p><ul>'+problems.map(p=>'<li>'+esc(p)+'</li>').join('')+'</ul>'; }
+  $('suggest').disabled=false; refresh(); showAddCheck();
+}
+function showLoadError(msg){
+  $('result').innerHTML='<div class="verdict hit"><h2>Can’t load the draw history</h2><p>'+esc(msg)+' Open this page from its GitHub Pages address (ending in github.io), not by double-clicking the file.</p></div>';
+}
+fetch('../draws.csv',{cache:'no-store'}).then(r=>{ if(!r.ok) throw new Error(r.status); return r.text(); }).then(onData).catch(()=>showLoadError('draws.csv couldn’t be read.'));
+
+
+const LS={get(k){try{return localStorage.getItem(k);}catch(e){return null;}},set(k,v){try{localStorage.setItem(k,v);}catch(e){}},del(k){try{localStorage.removeItem(k);}catch(e){}}};
+function detectRepo(){
+  const h=location.hostname;
+  if(!h.endsWith('.github.io')) return '';
+  const seg=location.pathname.split('/').filter(Boolean)[0];
+  return h.split('.')[0]+'/'+((seg&&!seg.endsWith('.html'))?seg:h);
+}
+function getRepo(){return LS.get('lm_repo')||detectRepo();}
+function localToday(){const d=new Date(),p=n=>String(n).padStart(2,'0');return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate());}
+$('addDate').max=localToday();
+let forceAdd=false;
+function openConnectPanel(){
+  const d=$('connect'); d.open=true; d.scrollIntoView({behavior:'smooth',block:'start'});
+  try{ $('connToken').focus({preventScroll:true}); }catch(e){}
+}
+function updateConn(){
+  const repo=getRepo(), tok=LS.get('lm_token'), on=!!(tok&&repo);
+  $('connRepo').value=repo;
+  $('connStatus').textContent=on?('Connected: this device can add draws to '+repo+'.'):'Not connected yet. You can still use “Copy line for GitHub” without a token.';
+  $('connLineText').textContent=on?('GitHub is connected on this device ('+repo+').'):'GitHub isn’t connected, so Refresh only reloads the file.';
+  $('openConnect').textContent=on?'Change':'Connect GitHub';
+}
+updateConn();
+$('openConnect').addEventListener('click',openConnectPanel);
+function connMsg(kind,t){ const m=$('connMsg'); m.textContent=t; m.style.color=kind==='ok'?'var(--clear-ink)':(kind==='bad'?'var(--hit-ink)':'var(--muted)'); }
+$('connSave').addEventListener('click',async()=>{
+  const repo=$('connRepo').value.trim(), tok=$('connToken').value.trim().replace(/^["']|["']$/g,'');
+  if(!/^[\w.-]+\/[\w.-]+$/.test(repo)){ connMsg('bad','The repository must look like yourname/lotto-checker (your GitHub username, a slash, the repository name).'); return; }
+  if(!tok){ connMsg('bad','Paste the token into the “Paste your token here” box first.'); return; }
+  if(!/^(github_pat_|ghp_|gho_|ghu_|ghs_)/.test(tok)){ connMsg('bad','That doesn’t look like a GitHub token. A token starts with github_pat_ (or ghp_). Copy it again from GitHub; it’s only shown once, right after you generate it.'); return; }
+  const btn=$('connSave'); btn.disabled=true; connMsg('info','Checking the token with GitHub…');
+  try{
+    const r=await fetch('https://api.github.com/repos/'+repo,{headers:ghHeaders(tok),cache:'no-store'});
+    if(r.status===401){ connMsg('bad','GitHub didn’t accept this token. It may have been copied incompletely, or it was replaced or deleted. Generate or copy it again. Nothing was saved.'); return; }
+    if(r.status===404||r.status===403){ connMsg('bad','This token can’t see '+repo+'. Check the repository name, and that the token’s Repository access includes this repository. Nothing was saved.'); return; }
+    if(!r.ok){ connMsg('bad','GitHub returned an error ('+r.status+'). Nothing was saved.'); return; }
+    LS.set('lm_repo',repo); LS.set('lm_token',tok); $('connToken').value=''; updateConn();
+    connMsg('ok','Token accepted and saved on this device. Refresh draws and Add draw will use it. (Refresh also needs Actions set to Read and write on the token.)');
+  }catch(e){
+    LS.set('lm_repo',repo); LS.set('lm_token',tok); $('connToken').value=''; updateConn();
+    connMsg('info','Saved, but couldn’t reach GitHub to test it. Check your connection, then press Refresh draws.');
+  }finally{ btn.disabled=false; }
+});
+$('connRemove').addEventListener('click',()=>{ LS.del('lm_token'); $('connToken').value=''; updateConn(); connMsg('info','Token removed from this device.'); });
+
+function currentAdd(){return validateDraw($('addDate').value,$('addMain').value,$('addBonus').value,localToday());}
+function showAddCheck(){
+  const box=$('addCheck');
+  if(!$('addDate').value&&!$('addMain').value.trim()&&!$('addBonus').value.trim()){ box.innerHTML=''; return null; }
+  if(!DRAWS.length){ box.innerHTML=''; return null; }
+  const v=currentAdd();
+  v.gate=[];
+  if(!v.errors.length){
+    const conf=parseLine($('addConfirm').value);
+    const same=conf.length===8&&[...conf.slice(0,7)].sort((a,b)=>a-b).join(',')===v.draw.slice(1,8).join(',')&&conf[7]===v.draw[8];
+    if(!conf.length) v.gate.push('Retype the seven main numbers and the bonus in the “Retype to confirm” box.');
+    else if(!same) v.gate.push('The retyped numbers don’t match the numbers above. Check both against the official result.');
+    if(!$('addVerified').checked) v.gate.push('Compare the date and numbers with the official result, then tick the box.');
+  }
+  if(v.errors.length){
+    box.innerHTML='<div class="verdict hit"><h3>Fix this before adding</h3><ul>'+v.errors.map(e=>'<li>'+esc(e)+'</li>').join('')+'</ul></div>';
+  }else if(v.gate.length){
+    box.innerHTML='<div class="verdict"><h3>Not ready to add yet</h3><ul>'+v.gate.map(e=>'<li>'+esc(e)+'</li>').join('')+'</ul><p class="mono">'+esc(v.line)+'</p></div>';
+  }else if(v.warnings.length){
+    box.innerHTML='<div class="verdict"><h3>Check these, then add</h3><ul>'+v.warnings.map(e=>'<li>'+esc(e)+'</li>').join('')+'</ul><p class="mono">'+esc(v.line)+'</p></div>';
+  }else{
+    box.innerHTML='<div class="verdict clear"><h3>Looks good</h3><p class="mono">'+esc(v.line)+'</p></div>';
+  }
+  return v;
+}
+function resetForce(){ forceAdd=false; $('addGo').textContent='Check and add draw'; }
+['addDate','addMain','addBonus','addConfirm'].forEach(id=>$(id).addEventListener('input',()=>{
+  if(id!=='addConfirm') $('addVerified').checked=false;   // numbers changed: verify again
+  resetForce(); $('addStatus').innerHTML=''; showAddCheck();
+}));
+$('addVerified').addEventListener('change',()=>{ resetForce(); $('addStatus').innerHTML=''; showAddCheck(); });
+function status(kind,title,msg){ $('addStatus').innerHTML='<div class="verdict '+kind+'"><h3>'+esc(title)+'</h3><p>'+esc(msg)+'</p></div>'; }
+
+function b64decode(b){ const bin=atob(b.replace(/\s/g,'')); return new TextDecoder().decode(Uint8Array.from(bin,c=>c.charCodeAt(0))); }
+function b64encode(t){ const bytes=new TextEncoder().encode(t); let bin=''; bytes.forEach(x=>bin+=String.fromCharCode(x)); return btoa(bin); }
+function apiProblem(code){
+  if(code===401) return 'GitHub didn’t accept the token. Check that it was copied in full and hasn’t expired.';
+  if(code===403) return 'The token isn’t allowed to change this repository. It needs Contents set to Read and write for this repository only. (GitHub also returns this if you’ve sent too many requests; wait a few minutes.)';
+  if(code===404) return 'GitHub can’t find that repository or draws.csv, or the token can’t see it. Check the repository name and the token’s repository access.';
+  return 'GitHub returned an error ('+code+'). Nothing was added.';
+}
+async function commitDraw(repo,token,draw,line){
+  const url='https://api.github.com/repos/'+repo+'/contents/draws.csv';
+  const headers={Authorization:'Bearer '+token,Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'};
+  for(let attempt=0;attempt<2;attempt++){
+    const g=await fetch(url,{headers,cache:'no-store'});
+    if(!g.ok){ const e=new Error(apiProblem(g.status)); e.api=true; throw e; }
+    const meta=await g.json();
+    let text=b64decode(meta.content);
+    if(parseCSV(text).draws.some(d=>d[0]===draw[0])){ const e=new Error('That date is already in draws.csv on GitHub, so nothing was added. Reload the page to see it.'); e.api=true; throw e; }
+    if(!text.endsWith('\n')) text+='\n';
+    text+=line+'\n';
+    const p=await fetch(url,{method:'PUT',headers:{...headers,'Content-Type':'application/json'},body:JSON.stringify({message:'Add draw '+draw[0],content:b64encode(text),sha:meta.sha})});
+    if(p.ok) return text;
+    if((p.status===409||p.status===422)&&attempt===0) continue;
+    const e=new Error(apiProblem(p.status)); e.api=true; throw e;
+  }
+}
+$('addGo').addEventListener('click',async()=>{
+  $('addStatus').innerHTML='';
+  if(!DRAWS.length){ status('hit','Not ready','The draw history hasn’t loaded yet.'); return; }
+  const v=showAddCheck();
+  if(!v||v.errors.length||v.gate.length) return;
+  if(v.warnings.length&&!forceAdd){ forceAdd=true; $('addGo').textContent='Add anyway'; return; }
+  const repo=getRepo(), tok=LS.get('lm_token');
+  if(!tok||!repo){ $('connect').open=true; status('hit','Connect GitHub first','Follow the steps under “Connect GitHub”, or use “Copy line for GitHub” to add this draw by hand.'); return; }
+  const btn=$('addGo'); btn.disabled=true; btn.textContent='Adding…';
+  try{
+    const text=await commitDraw(repo,tok,v.draw,v.line);
+    onData(text);
+    ['addDate','addMain','addBonus','addConfirm'].forEach(id=>$(id).value=''); $('addVerified').checked=false; $('addCheck').innerHTML='';
+    status('clear','Draw added','Saved '+v.line+' to '+repo+'. Other devices will see it in about 1 to 2 minutes.');
+  }catch(e){
+    status('hit','Nothing was added',e.api?e.message:'Couldn’t reach GitHub. Check your connection and try again.');
+  }finally{ btn.disabled=false; resetForce(); }
+});
+$('addCopy').addEventListener('click',async()=>{
+  $('addStatus').innerHTML='';
+  if(!DRAWS.length) return;
+  const v=showAddCheck();
+  if(!v||v.errors.length||v.gate.length) return;
+  const repo=getRepo(); let copied=false;
+  try{ await navigator.clipboard.writeText(v.line); copied=true; }catch(e){}
+  status('clear',copied?'Line copied':'Copy this line',(copied?'':v.line+' ')+'In GitHub, click the pencil icon, add the line at the end of draws.csv on its own row, then commit.');
+  if(repo) window.open('https://github.com/'+repo+'/edit/main/draws.csv','_blank','noopener');
+});
+
+
+const POLL_MS=window.LM_POLL_MS||4000, POLL_TRIES=window.LM_POLL_TRIES||50;   // about 3 minutes
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+function ghHeaders(token){return {Authorization:'Bearer '+token,Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'};}
+function apiErr(code,what){ const e=new Error(what||apiProblem(code)); e.api=true; return e; }
+function rstatus(kind,title,msg,link,showConnect){
+  $('refreshStatus').innerHTML='<div class="verdict '+kind+'"><h3>'+esc(title)+'</h3><p>'+esc(msg)+(link?' <a href="'+esc(link)+'" target="_blank" rel="noopener">See the run</a>':'')+'</p>'+(showConnect?'<button type="button" class="linkbtn" data-act="connect" style="color:inherit">Open connection settings</button>':'')+'</div>';
+}
+$('refreshStatus').addEventListener('click',e=>{ if(e.target.closest('[data-act="connect"]')) openConnectPanel(); });
+$('refreshOfficial').checked=LS.get('lm_req_official')==='1';
+$('refreshOfficial').addEventListener('change',()=>LS.set('lm_req_official',$('refreshOfficial').checked?'1':'0'));
+async function readCsvFromGitHub(repo,token){
+  const g=await fetch('https://api.github.com/repos/'+repo+'/contents/draws.csv',{headers:ghHeaders(token),cache:'no-store'});
+  if(!g.ok) throw apiErr(g.status);
+  return b64decode((await g.json()).content);
+}
+function newSince(before){ return DRAWS.filter(d=>!before.has(d[0])).map(d=>d[0]); }
+$('refreshBtn').addEventListener('click',async()=>{
+  const btn=$('refreshBtn'), label=btn.textContent, before=new Set(DRAWS.map(d=>d[0]));
+  btn.disabled=true; $('refreshStatus').innerHTML='';
+  const repo=getRepo(), tok=LS.get('lm_token');
+  try{
+    if(!tok||!repo){
+      btn.textContent='Reloading…';
+      const r=await fetch('../draws.csv',{cache:'no-store'}); if(!r.ok) throw new Error('read');
+      onData(await r.text());
+      const add=newSince(before);
+      rstatus(add.length?'clear':'wait',add.length?'Draws reloaded':'Already up to date',
+        add.length?('New on file: '+add.map(fmtDate).join('; ')+'.'):'No new draws in the file. To fetch new results automatically, press “Connect GitHub” under the Refresh button and set up the checker from the guide.');
+      return;
+    }
+    const H=ghHeaders(tok);
+    btn.textContent='Starting…'; rstatus('wait','Starting the check','Asking GitHub to look for new draws. This takes about a minute.');
+    const info=await fetch('https://api.github.com/repos/'+repo,{headers:H,cache:'no-store'});
+    if(!info.ok) throw apiErr(info.status);
+    const branch=(await info.json()).default_branch||'main';
+    const t0=Date.now();
+    const d=await fetch('https://api.github.com/repos/'+repo+'/actions/workflows/update-draws.yml/dispatches',{method:'POST',headers:{...H,'Content-Type':'application/json'},
+      body:JSON.stringify({ref:branch,inputs:{dry_run:'false',require_official:$('refreshOfficial').checked?'true':'false'}})});
+    if(d.status!==204){
+      let said=''; try{ said=((await d.json()).message||'').trim(); }catch(e){}
+      const tail=said?(' GitHub’s exact message: “'+said.replace(/[“”]/g,'"')+'”.'):'';
+      if(d.status===404) throw apiErr(404,'GitHub can’t find the “Update draws” workflow in '+repo+'. Check that .github/workflows/update-draws.yml exists in the main branch and that the repository name is exactly right.'+tail);
+      if(d.status===403){
+        let why='The token can’t start workflows. On GitHub, open this exact token and check: Repository access includes '+repo+', and under Repository permissions Actions is “Read and write” (then click Update). Also check Settings, Actions, General allows actions to run. If you created a new token, paste it into the Connect panel and save it here.';
+        if(/disabled/i.test(said)) why='GitHub says Actions are turned off for this repository. Open Settings, Actions, General, and allow actions to run.';
+        throw apiErr(403,why+tail);
+      }
+      if(d.status===422) throw apiErr(422,'GitHub wouldn’t start the workflow. Check that update-draws.yml is the version from the guide, including the “workflow_dispatch” section.'+tail);
+      throw apiErr(d.status,apiProblem(d.status)+tail);
+    }
+    btn.textContent='Checking…';
+    let run=null;
+    for(let i=0;i<POLL_TRIES;i++){
+      await sleep(POLL_MS);
+      const rr=await fetch('https://api.github.com/repos/'+repo+'/actions/workflows/update-draws.yml/runs?event=workflow_dispatch&per_page=5',{headers:H,cache:'no-store'});
+      if(!rr.ok) throw apiErr(rr.status);
+      const list=(await rr.json()).workflow_runs||[];
+      run=list.find(x=>Date.parse(x.created_at)>=t0-30000)||null;
+      if(run){ rstatus('wait','Checking for new draws',run.status==='completed'?'Finishing up…':'GitHub is reading the results sites now. This usually takes under a minute.',run.html_url); if(run.status==='completed') break; }
+    }
+    const fresh=await readCsvFromGitHub(repo,tok); onData(fresh);
+    const add=newSince(before);
+    if(!run||run.status!=='completed'){
+      rstatus('wait','Still working','The check hasn’t finished yet. Wait a minute and press Refresh draws again.',run&&run.html_url);
+    }else if(run.conclusion!=='success'){
+      rstatus('hit','The check didn’t finish','GitHub reported “'+run.conclusion+'”. Nothing was added by this run.',run.html_url);
+    }else if(add.length){
+      rstatus('clear','Added '+add.length+' new '+(add.length===1?'draw':'draws'),add.map(fmtDate).join('; ')+'. These were agreed by several sources and saved to draws.csv.',run.html_url);
+    }else{
+      rstatus('wait','No new verified draws yet','The sources may not have published the latest draw, or they don’t all show the same numbers. Try again later.',run.html_url);
+    }
+  }catch(e){
+    rstatus('hit','Couldn’t refresh',e.api?e.message:'Couldn’t reach GitHub. Check your connection and try again.',null,!!(e.api&&/token|permission|repository/i.test(e.message)));
+  }finally{ btn.disabled=false; btn.textContent=label; }
+});
+
+function rowHtml(text){
+  const nums=parseLine(text);
+  const err=validate(nums);
+  if(err) return '<li><b>'+text.trim().replace(/[<>&]/g,'')+'</b><br>Can’t check this one. '+err+'</li>';
+  const a=analyze(nums);
+  if(a.exact.length) return '<li class="hit"><b>'+a.line.join(' ')+'</b><br>Drawn before: '+datesList(a.exact)+'.</li>';
+  return '<li class="clear"><b>'+a.line.join(' ')+'</b><br>Never drawn. Closest past draw matched '+a.best+' of 7.</li>';
+}
+$('checkMany').addEventListener('click',()=>{
+  if(!DRAWS.length) return;
+  const lines=$('many').value.split(/\n/).filter(l=>l.trim());
+  $('rows').innerHTML=lines.length?lines.map(rowHtml).join(''):'<li>Add at least one line of seven numbers first.</li>';
+});
+$('clearMany').addEventListener('click',()=>{$('many').value=''; $('rows').innerHTML='';});
+</script>
+</body>
+</html> -->
+
+
+<!-- <!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Lotto Max checker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+  color-scheme:light;
+  --paper:#EAF1F4; --card:#FFFFFF; --ink:#14263B; --muted:#4F6377; --line:#C2D2DC;
+  --pick:#14263B; --pick-ink:#FFFFFF; --focus:#0B6BCB;
+  --hit-bg:#FCE4E1; --hit-ink:#85180F; --hit-line:#E7A39B;
+  --clear-bg:#DDF2E8; --clear-ink:#0E5A43; --clear-line:#9ED2BB;
+  --note-bg:#F3F7FA;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --paper:#0D1924; --card:#15283A; --ink:#E7EEF4; --muted:#9FB3C4; --line:#2C4458;
+    --pick:#E7EEF4; --pick-ink:#0D1924; --focus:#6CB6FF;
+    --hit-bg:#3B1C1A; --hit-ink:#FFB9B0; --hit-line:#7A3A35;
+    --clear-bg:#12372C; --clear-ink:#93E5C7; --clear-line:#2B6B58;
+    --note-bg:#112233;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --paper:#0D1924; --card:#15283A; --ink:#E7EEF4; --muted:#9FB3C4; --line:#2C4458;
+  --pick:#E7EEF4; --pick-ink:#0D1924; --focus:#6CB6FF;
+  --hit-bg:#3B1C1A; --hit-ink:#FFB9B0; --hit-line:#7A3A35;
+  --clear-bg:#12372C; --clear-ink:#93E5C7; --clear-line:#2B6B58;
+  --note-bg:#112233;
+}
+html{scroll-padding-top:env(safe-area-inset-top,0px);}
+*,*::before,*::after{box-sizing:inherit;}
+body{
+  margin:0; background:var(--paper); color:var(--ink);
+  font-family:"Atkinson Hyperlegible",system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  font-size:1.0625rem; line-height:1.5;
+}
+main{max-width:34rem; margin:0 auto; padding:1.5rem 1rem 3rem;}
+h1{font-size:1.9rem; line-height:1.15; margin:0 0 .5rem; font-weight:700; letter-spacing:-.01em;}
+.lede{margin:0 0 1.5rem; color:var(--muted); max-width:30rem;}
+.slip{background:var(--card); border:1px solid var(--line); border-radius:14px; padding:1rem;}
+.line-row{display:flex; align-items:center; gap:.5rem; margin-bottom:1rem;}
+.slots{display:grid; grid-template-columns:repeat(7,1fr); gap:.35rem; flex:1;}
+.slot{
+  height:2.6rem; border-radius:8px; border:1.5px dashed var(--line);
+  display:flex; align-items:center; justify-content:center; font-weight:700; font-size:1.1rem;
+  font-variant-numeric:tabular-nums;
+}
+.slot.filled{border-style:solid; border-color:var(--pick); background:var(--pick); color:var(--pick-ink);}
+.grid{display:grid; grid-template-columns:repeat(7,1fr); gap:.45rem;}
+.num{
+  appearance:none; font:inherit; font-weight:700; font-variant-numeric:tabular-nums;
+  min-height:2.75rem; border-radius:999px; border:1.5px solid var(--line);
+  background:transparent; color:var(--ink); cursor:pointer; padding:0;
+  transition:background-color .12s, color .12s, border-color .12s;
+}
+.num:hover{border-color:var(--ink);}
+.num[aria-pressed="true"]{background:var(--pick); border-color:var(--pick); color:var(--pick-ink);}
+.num:focus-visible,.btn:focus-visible,textarea:focus-visible{outline:3px solid var(--focus); outline-offset:2px;}
+.btn{
+  font:inherit; font-weight:700; border:1.5px solid var(--ink); background:transparent; color:var(--ink);
+  border-radius:10px; padding:.55rem .9rem; min-height:2.75rem; cursor:pointer;
+}
+.btn:hover{background:var(--ink); color:var(--card);}
+.btn.primary{background:var(--ink); color:var(--card);}
+.btn.primary:hover{opacity:.9;}
+.hint{margin:.75rem 0 0; font-size:.95rem; color:var(--muted);}
+#result{margin-top:1.25rem;}
+.verdict{border-radius:14px; padding:1rem 1.1rem; border:1.5px solid var(--line); background:var(--card);}
+.verdict h2{margin:0 0 .25rem; font-size:1.35rem; line-height:1.25;}
+.verdict p{margin:.25rem 0 0;}
+.verdict.hit{background:var(--hit-bg); color:var(--hit-ink); border-color:var(--hit-line);}
+.verdict.clear{background:var(--clear-bg); color:var(--clear-ink); border-color:var(--clear-line);}
+.verdict.wait{color:var(--muted);}
+.detail{margin-top:.9rem; background:var(--note-bg); border:1px solid var(--line); border-radius:12px; padding:.9rem 1rem; font-size:.97rem;}
+.detail h3{margin:0 0 .5rem; font-size:1rem;}
+.detail p{margin:.35rem 0 0;}
+.bars{display:grid; grid-template-columns:auto 1fr auto; gap:.3rem .6rem; align-items:center; margin-top:.5rem;}
+.bar{height:.6rem; border-radius:999px; background:var(--line); overflow:hidden;}
+.bar i{display:block; height:100%; background:var(--ink); border-radius:999px;}
+.mono{font-variant-numeric:tabular-nums;}
+section.many{margin-top:2rem;}
+section.many h2{font-size:1.25rem; margin:0 0 .25rem;}
+textarea{
+  width:100%; min-height:7.5rem; font:inherit; font-variant-numeric:tabular-nums; color:var(--ink);
+  background:var(--card); border:1.5px solid var(--line); border-radius:12px; padding:.7rem .8rem; resize:vertical;
+}
+.actions{display:flex; gap:.5rem; margin-top:.6rem;}
+.rows{list-style:none; margin:1rem 0 0; padding:0; display:grid; gap:.5rem;}
+.rows li{border:1.5px solid var(--line); border-radius:12px; padding:.6rem .8rem; background:var(--card);}
+.rows li.hit{background:var(--hit-bg); color:var(--hit-ink); border-color:var(--hit-line);}
+.rows li.clear{background:var(--clear-bg); color:var(--clear-ink); border-color:var(--clear-line);}
+.rows b{font-variant-numeric:tabular-nums;}
+#dataWarn{margin-top:1.25rem;} #dataWarn h2{margin:0 0 .25rem; font-size:1.15rem;} #dataWarn ul{margin:.25rem 0 0; padding-left:1.2rem;} #dataWarn[hidden]{display:none;}
+section.add{margin-top:2rem;}
+section.add h2{font-size:1.25rem; margin:0 0 .25rem;}
+.field{display:grid; grid-template-columns:minmax(0,1fr); gap:.25rem; margin:.6rem 0;}
+.field label{font-weight:700; font-size:.97rem;}
+.field input{box-sizing:border-box; font:inherit; color:var(--ink); background:var(--card); border:1.5px solid var(--line); border-radius:10px; padding:.6rem .7rem; min-height:2.75rem; width:100%; font-variant-numeric:tabular-nums;}
+.field input:focus-visible{outline:3px solid var(--focus); outline-offset:2px;}
+#addCheck,#addStatus{margin-top:.75rem;}
+.refresh{display:flex; align-items:center; justify-content:space-between; gap:.75rem; margin:0 0 1rem;}
+.refresh span{color:var(--muted); font-size:.97rem;}
+.refresh .btn{flex:none;}
+#refreshStatus{margin:-.25rem 0 1rem;}
+.connline{margin:-.4rem 0 1rem; font-size:.95rem; color:var(--muted);}
+.linkbtn{appearance:none; background:none; border:0; padding:.35rem 0; font:inherit; font-weight:700; color:var(--ink); text-decoration:underline; cursor:pointer;}
+.linkbtn:focus-visible{outline:3px solid var(--focus); outline-offset:2px;}
+#connMsg{margin:.6rem 0 0; font-weight:700;}
+#refreshStatus .verdict{padding:.7rem .9rem;}
+#refreshStatus h3{margin:0 0 .2rem; font-size:1.05rem;}
+#refreshStatus a{color:inherit; font-weight:700;}
+.verify{margin:.9rem 0 .2rem; border:1.5px solid var(--line); border-radius:12px; padding:.75rem .9rem; background:var(--card);}
+.verify p{margin:0 0 .5rem; font-size:.97rem;}
+.verify .links{display:flex; flex-wrap:wrap; gap:.5rem; margin-bottom:.6rem;}
+a.btn{display:inline-flex; align-items:center; text-decoration:none;}
+a.btn:hover{background:var(--ink); color:var(--card);}
+a.btn:focus-visible{outline:3px solid var(--focus); outline-offset:2px;}
+.tick{display:flex; gap:.6rem; align-items:flex-start; font-size:.98rem;}
+.tick input{width:1.4rem; height:1.4rem; margin-top:.1rem; flex:none; accent-color:var(--pick);}
+#addCheck .verdict,#addStatus .verdict{padding:.7rem .9rem;}
+#addCheck h3,#addStatus h3{margin:0 0 .2rem; font-size:1.05rem;}
+#addCheck ul{margin:.2rem 0 0; padding-left:1.2rem;}
+details.connect{margin-top:1rem; background:var(--note-bg); border:1px solid var(--line); border-radius:12px; padding:.7rem .9rem;}
+details.connect summary{cursor:pointer; font-weight:700;}
+details.connect summary:focus-visible{outline:3px solid var(--focus); outline-offset:2px;}
+details.connect ol{padding-left:1.2rem; margin:.6rem 0;}
+details.connect li{margin:.25rem 0;}
+details.connect a{color:var(--ink);}
+section.suggest{margin-top:2rem;}
+section.suggest h2{font-size:1.25rem; margin:0 0 .25rem;}
+.opt{display:flex; gap:.6rem; align-items:flex-start; margin:.5rem 0; font-size:.98rem;}
+.opt input{width:1.25rem; height:1.25rem; margin-top:.15rem; accent-color:var(--pick);}
+select{font:inherit; color:var(--ink); background:var(--card); border:1.5px solid var(--ink); border-radius:10px; padding:.5rem .6rem; min-height:2.75rem;}
+select:focus-visible{outline:3px solid var(--focus); outline-offset:2px;}
+.rows li .use{margin-top:.4rem; min-height:2.4rem; padding:.3rem .7rem; font-size:.95rem;}
+.learned{font-size:.92rem; color:var(--muted); margin:.5rem 0 0;}
+footer{margin-top:2rem; font-size:.9rem; color:var(--muted);}
+footer p{margin:.4rem 0 0;}
+@media (prefers-reduced-motion: reduce){.num{transition:none;}}
+</style>
+</head>
+<body>
+<main>
+  <h1>Has this line won before?</h1>
+  <p class="lede">Tap seven numbers from 1 to 52. We compare your line with every Lotto Max main draw on file.</p>
+
+  <div class="refresh">
+    <span id="latestTop">Loading the draw history…</span>
+    <button class="btn" id="refreshBtn" type="button">Refresh draws</button>
+  </div>
+  <p class="connline"><span id="connLineText"></span> <button type="button" class="linkbtn" id="openConnect">Connect GitHub</button></p>
+  <div id="refreshStatus" aria-live="polite"></div>
+
+  <div class="slip">
+    <div class="line-row">
+      <div class="slots" id="slots" aria-label="Your line"></div>
+      <button class="btn" id="clear" type="button">Clear</button>
+    </div>
+    <div class="grid" id="grid" role="group" aria-label="Numbers 1 to 52"></div>
+    <p class="hint" id="hint">Pick 7 numbers.</p>
+  </div>
+
+  <div class="verdict hit" id="dataWarn" role="alert" hidden></div>
+
+  <div id="result" aria-live="polite"><div class="verdict wait"><h2>Loading the draw history</h2></div></div>
+
+  <section class="suggest">
+    <h2>Suggest lines</h2>
+    <p class="hint" style="margin-top:0">Builds lines that look like typical draws, using the total, odd/even mix and spread learned from the past draws. Every line skips combinations that were already drawn. This is not a prediction: every line has the same 1 in 133,784,560 chance.</p>
+    <label class="opt"><input type="checkbox" id="optSpread" checked><span>Avoid birthday-heavy lines (at least 3 numbers above 31), so you’re less likely to share a prize</span></label>
+    <label class="opt"><input type="checkbox" id="optFreq"><span>Lean toward numbers drawn more often (no proven benefit)</span></label>
+    <div class="actions">
+      <select id="howMany" aria-label="How many lines"><option value="3">3 lines</option><option value="5" selected>5 lines</option><option value="10">10 lines</option></select>
+      <button class="btn primary" id="suggest" type="button" disabled>Suggest lines</button>
+    </div>
+    <p class="learned" id="learned"></p>
+    <ul class="rows" id="sugg"></ul>
+  </section>
+
+  <section class="many">
+    <h2>Check several lines at once</h2>
+    <p class="hint" style="margin-top:0">Put one line on each row. Separate the numbers with spaces, commas or dashes, in any order.</p>
+    <textarea id="many" spellcheck="false" placeholder="7 12 19 33 41 45 50&#10;3, 9, 14, 22, 36, 40, 52"></textarea>
+    <div class="actions"><button class="btn primary" id="checkMany" type="button">Check lines</button><button class="btn" id="clearMany" type="button">Clear</button></div>
+    <ul class="rows" id="rows"></ul>
+  </section>
+
+  <section class="add">
+    <h2>Add a new draw</h2>
+    <p class="hint" style="margin-top:0">Nothing is added until the entry passes every check, you’ve retyped it, and you’ve confirmed it against the official result.</p>
+    <div class="field"><label for="addDate">Draw date</label><input id="addDate" type="date"></div>
+    <div class="field"><label for="addMain">Seven main numbers</label><input id="addMain" type="text" inputmode="numeric" autocomplete="off" placeholder="3 8 19 27 41 44 50"></div>
+    <div class="field"><label for="addBonus">Bonus number</label><input id="addBonus" type="text" inputmode="numeric" autocomplete="off" placeholder="12"></div>
+    <div class="field"><label for="addConfirm">Retype to confirm</label><input id="addConfirm" type="text" inputmode="numeric" autocomplete="off" placeholder="All eight numbers again: seven main, then the bonus"></div>
+    <div class="verify">
+      <p><b>Compare with the official result before adding.</b> Open an official page, find the draw date, and check every number.</p>
+      <div class="links">
+        <a class="btn" id="linkOLG" href="https://www.olg.ca/en/lottery/winning-numbers-results.html" target="_blank" rel="noopener">OLG results</a>
+        <a class="btn" id="linkWCLC" href="https://www.wclc.com/display-on/display-on-downloads/lotto-max-since-inception.htm" target="_blank" rel="noopener">WCLC history</a>
+      </div>
+      <label class="tick"><input type="checkbox" id="addVerified"><span>I compared the date and all eight numbers with the official result, and they match.</span></label>
+    </div>
+    <div id="addCheck" aria-live="polite"></div>
+    <div class="actions"><button class="btn primary" id="addGo" type="button">Check and add draw</button><button class="btn" id="addCopy" type="button">Copy line for GitHub</button></div>
+    <div id="addStatus" aria-live="polite"></div>
+
+    <details class="connect" id="connect">
+      <summary>Connect GitHub for one-click adding (one time per device)</summary>
+      <p id="connStatus" class="hint"></p>
+      <ol>
+        <li>Open <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">GitHub’s new token page</a> and sign in.</li>
+        <li>Name it “Lotto checker”, pick an expiry date, and under <b>Repository access</b> choose <b>Only select repositories</b>, then your lotto repository.</li>
+        <li>Under <b>Permissions</b>, then <b>Repository permissions</b>, set <b>Contents</b> to <b>Read and write</b>. To use the <b>Refresh draws</b> button, also set <b>Actions</b> to <b>Read and write</b>. Leave everything else off.</li>
+        <li>Click <b>Generate token</b>, copy it, and paste it below.</li>
+      </ol>
+      <div class="field"><label for="connRepo">Repository (owner/name)</label><input id="connRepo" type="text" autocomplete="off" spellcheck="false" placeholder="yourname/lotto-checker"></div>
+      <div class="field"><label for="connToken">Paste your token here</label><input id="connToken" type="password" autocomplete="off" spellcheck="false" placeholder="github_pat_…"></div>
+      <div class="actions"><button class="btn primary" id="connSave" type="button">Save on this device</button><button class="btn" id="connRemove" type="button">Remove token</button></div>
+      <p id="connMsg" role="status" aria-live="polite"></p>
+      <p class="hint">The Refresh draws button at the top and the Add draw button below both use whatever token is saved here. Use the same web address and browser each time, because the token is saved per address and per browser (a private window forgets it).</p>
+      <label class="opt"><input type="checkbox" id="refreshOfficial"><span>When refreshing, also compare with the official WCLC page when it can be read. (It currently blocks automated reading, so this has no effect.)</span></label>
+      <p class="hint">The token is stored only in this browser on this device. Anyone who has it can change files in that one repository, so keep it private and don’t paste it anywhere else.</p>
+    </details>
+  </section>
+
+  <footer>
+    <p>History: <span id="count"></span> main draws, <span id="range"></span>. Latest draw on file: <span id="latest"></span>. Bonus numbers don’t count toward a match.</p>
+    <p>The numbers were compiled from public archives and spot-checked against published results. For a ticket you hold, confirm with OLG.</p>
+    <p>A line that was drawn before is no more or less likely to come up again. Every draw is independent.</p>
+  </footer>
+</main>
+
+<script>
+let DRAWS=[];
+/*LOGIC_START*/
+const MAXN=52, PICKS=7;
+const POOL_50_FROM='2019-05-14', POOL_52_FROM='2026-04-14';
+const byKey=new Map();
+function setDraws(arr){
+  DRAWS=arr; byKey.clear();
+  DRAWS.forEach((d,i)=>{ const k=d.slice(1,8).join('-'); if(!byKey.has(k)) byKey.set(k,[]); byKey.get(k).push(i); });
+}
+function validDate(s){
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(s)) return false;
+  const [y,m,d]=s.split('-').map(Number), t=new Date(Date.UTC(y,m-1,d));
+  return t.getUTCFullYear()===y&&t.getUTCMonth()===m-1&&t.getUTCDate()===d;
+}
+function parseCSV(text){
+  const draws=[], problems=[], dates=new Set();
+  text.split(/\r?\n/).forEach((raw,i)=>{
+    const line=raw.trim(); if(!line||line.startsWith('#')||/^date\s*,/i.test(line)) return;
+    const where='Line '+(i+1)+' ('+line.slice(0,40)+')';
+    const f=line.split(',').map(x=>x.trim());
+    if(f.length!==9){problems.push(where+': expected 9 values (date, seven numbers, bonus) but found '+f.length+'.'); return;}
+    if(!validDate(f[0])){problems.push(where+': the date must look like 2026-12-01.'); return;}
+    const n=f.slice(1).map(Number);
+    if(n.some(x=>!Number.isInteger(x))){problems.push(where+': every number must be a whole number.'); return;}
+    const main=n.slice(0,7).sort((a,b)=>a-b), bonus=n[7];
+    const top=f[0]>=POOL_52_FROM?52:(f[0]>=POOL_50_FROM?50:49);
+    if(main.some(x=>x<1||x>top)||bonus<1||bonus>top){problems.push(where+': numbers must be between 1 and '+top+' for a draw on that date.'); return;}
+    if(new Set(main).size!==7){problems.push(where+': the seven main numbers must all be different.'); return;}
+    if(main.includes(bonus)){problems.push(where+': the bonus can’t be one of the seven main numbers.'); return;}
+    if(dates.has(f[0])){problems.push(where+': that date is already listed.'); return;}
+    dates.add(f[0]); draws.push([f[0],...main,bonus]);
+  });
+  draws.sort((a,b)=>a[0]<b[0]?-1:1);
+  return {draws,problems};
+}
+function fmtDate(s){
+  const [y,m,d]=s.split('-').map(Number);
+  return new Date(Date.UTC(y,m-1,d)).toLocaleDateString('en-CA',{weekday:'short',year:'numeric',month:'short',day:'numeric',timeZone:'UTC'});
+}
+function validate(nums){
+  if(nums.length!==PICKS) return 'Use exactly seven numbers.';
+  if(nums.some(n=>!Number.isInteger(n)||n<1||n>MAXN)) return 'Numbers must be between 1 and 52.';
+  if(new Set(nums).size!==PICKS) return 'Each number can only appear once.';
+  return null;
+}
+function analyze(nums){
+  const line=[...nums].sort((a,b)=>a-b);
+  const sel=new Set(line);
+  const exact=(byKey.get(line.join('-'))||[]).map(i=>DRAWS[i]);
+  const dist=new Array(PICKS+1).fill(0);
+  let best=-1, bestDraws=[];
+  DRAWS.forEach(d=>{
+    let c=0; for(let j=1;j<=PICKS;j++) if(sel.has(d[j])) c++;
+    dist[c]++;
+    if(c>best){best=c;bestDraws=[d];} else if(c===best){bestDraws.push(d);}
+  });
+  const mx=line[PICKS-1];
+  const since=mx>=51?POOL_52_FROM:(mx===50?POOL_50_FROM:null);
+  const eligible=since?DRAWS.filter(d=>d[0]>=since).length:DRAWS.length;
+  return {line,exact,dist,best,bestDraws,since,eligible,mx};
+}
+function parseLine(text){
+  const m=text.match(/\d+/g)||[];
+  return m.map(Number);
+}
+
+function pct(arr,p){const a=[...arr].sort((x,y)=>x-y); return a[Math.min(a.length-1,Math.max(0,Math.round(p*(a.length-1))))];}
+function shapeOf(line,scale){
+  const sum=line.reduce((a,b)=>a+b,0)*scale;
+  const odd=line.filter(n=>n%2).length;
+  let cons=0; for(let i=1;i<line.length;i++) if(line[i]-line[i-1]===1) cons++;
+  const dec={}; line.forEach(n=>{const k=Math.floor(n/10); dec[k]=(dec[k]||0)+1;});
+  return {sum,odd,cons,maxDec:Math.max(...Object.values(dec))};
+}
+function learnShape(){
+  const era=DRAWS.filter(d=>d[0]>=POOL_50_FROM&&d[0]<POOL_52_FROM);
+  const scale=53/51; // mean of 7 numbers from 1-52 vs 1-50
+  const sh=era.map(d=>shapeOf(d.slice(1,8),scale));
+  const oddShare=new Array(8).fill(0); sh.forEach(x=>oddShare[x.odd]++);
+  const oddOK=new Set(); oddShare.forEach((c,k)=>{ if(c/sh.length>=0.05) oddOK.add(k); });
+  const freq=new Array(MAXN+1).fill(0); era.forEach(d=>{for(let j=1;j<=7;j++) freq[d[j]]++;});
+  const mean=freq.slice(1,51).reduce((a,b)=>a+b,0)/50;
+  return {
+    n:era.length, sumLo:Math.round(pct(sh.map(x=>x.sum),.05)), sumHi:Math.round(pct(sh.map(x=>x.sum),.95)),
+    oddOK, consMax:pct(sh.map(x=>x.cons),.95), decMax:pct(sh.map(x=>x.maxDec),.95),
+    weight:n=>n>50?1:0.8+0.2*(freq[n]/mean)   // heavily shrunk toward equal
+  };
+}
+function pickWeighted(weights){
+  const pool=[]; for(let n=1;n<=MAXN;n++) pool.push(n);
+  const out=[];
+  for(let k=0;k<PICKS;k++){
+    let tot=0; pool.forEach(n=>tot+=weights[n]);
+    let r=Math.random()*tot, idx=0;
+    for(;idx<pool.length;idx++){ r-=weights[pool[idx]]; if(r<=0) break; }
+    out.push(pool.splice(Math.min(idx,pool.length-1),1)[0]);
+  }
+  return out.sort((a,b)=>a-b);
+}
+function makeLines(count,opts,shape){
+  const w={}; for(let n=1;n<=MAXN;n++) w[n]=opts.freq?shape.weight(n):1;
+  const made=[], seen=new Set(); let tries=0;
+  while(made.length<count && tries<200000){
+    tries++;
+    const line=pickWeighted(w), key=line.join('-');
+    if(seen.has(key)||byKey.has(key)) continue;
+    const x=shapeOf(line,1);
+    if(x.sum<shape.sumLo||x.sum>shape.sumHi) continue;
+    if(!shape.oddOK.has(x.odd)||x.cons>shape.consMax||x.maxDec>shape.decMax) continue;
+    if(opts.spread && line.filter(n=>n>31).length<3) continue;
+    seen.add(key); made.push(line);
+  }
+  return made;
+}
+
+function expectedDraws(fromExcl,toExcl){
+  const out=[]; const [y,m,d]=fromExcl.split('-').map(Number);
+  let t=Date.UTC(y,m-1,d)+864e5; const end=Date.parse(toExcl+'T00:00:00Z');
+  for(;t<end;t+=864e5){
+    const dt=new Date(t), s=dt.toISOString().slice(0,10), dow=dt.getUTCDay();
+    const ok=s>=POOL_50_FROM?(dow===2||dow===5):(dow===5);
+    if(ok&&s>=DRAWS[0][0]) out.push(s);
+  }
+  return out;
+}
+function validateDraw(dateStr,mainText,bonusText,todayStr){
+  const errors=[],warnings=[]; const date=(dateStr||'').trim();
+  const dateOK=validDate(date);
+  if(!dateOK) errors.push('Pick the draw date.');
+  else{
+    if(todayStr&&date>todayStr) errors.push('That date is in the future.');
+    if(DRAWS.some(d=>d[0]===date)) errors.push('A draw for '+fmtDate(date)+' is already on file.');
+  }
+  const top=dateOK?(date>=POOL_52_FROM?52:(date>=POOL_50_FROM?50:49)):52;
+  const main=parseLine(mainText||''), bon=parseLine(bonusText||'');
+  if(main.length!==7) errors.push('Enter exactly seven main numbers (you have '+main.length+').');
+  else{
+    if(main.some(n=>n<1||n>top)) errors.push('Main numbers must be between 1 and '+top+(dateOK?' for a draw on that date.':'.'));
+    if(new Set(main).size!==7) errors.push('The seven main numbers must all be different.');
+  }
+  if(bon.length!==1) errors.push('Enter one bonus number.');
+  else{
+    if(bon[0]<1||bon[0]>top) errors.push('The bonus must be between 1 and '+top+'.');
+    if(main.includes(bon[0])) errors.push('The bonus can’t be one of the seven main numbers.');
+  }
+  if(errors.length) return {errors,warnings,draw:null,line:null};
+  const sorted=[...main].sort((a,b)=>a-b);
+  const draw=[date,...sorted,bon[0]];
+  const dow=new Date(date+'T00:00:00Z').getUTCDay();
+  const normal=date>=POOL_50_FROM?(dow===2||dow===5):(dow===5);
+  if(!normal) warnings.push(fmtDate(date)+' isn’t a normal draw day (Tuesday or Friday). Double-check the date.');
+  const same=byKey.get(sorted.join('-'));
+  if(same) warnings.push('These exact seven numbers were already drawn on '+same.map(i=>fmtDate(DRAWS[i][0])).join(' and ')+'. Double-check the numbers.');
+  const last=DRAWS[DRAWS.length-1][0];
+  if(date>last){ const miss=expectedDraws(last,date); if(miss.length) warnings.push('Earlier draws are missing from the file: '+miss.map(fmtDate).join('; ')+'.'); }
+  return {errors,warnings,draw,line:draw.join(',')};
+}
+/*LOGIC_END*/
+
+const $=id=>document.getElementById(id);
+const selected=new Set();
+
+const grid=$('grid'), slots=$('slots');
+for(let n=1;n<=MAXN;n++){
+  const b=document.createElement('button');
+  b.type='button'; b.className='num'; b.textContent=n; b.setAttribute('aria-pressed','false'); b.setAttribute('aria-label','Number '+n);
+  b.addEventListener('click',()=>toggle(n,b));
+  grid.appendChild(b);
+}
+for(let i=0;i<PICKS;i++){const s=document.createElement('div'); s.className='slot'; slots.appendChild(s);}
+
+function toggle(n,btn){
+  if(selected.has(n)){selected.delete(n);}
+  else{
+    if(selected.size>=PICKS){ $('hint').textContent='You already have seven. Tap a selected number to remove it.'; return; }
+    selected.add(n);
+  }
+  refresh();
+}
+function refresh(){
+  const arr=[...selected].sort((a,b)=>a-b);
+  [...slots.children].forEach((s,i)=>{ s.textContent=arr[i]??''; s.classList.toggle('filled',arr[i]!==undefined); });
+  [...grid.children].forEach((b,i)=>b.setAttribute('aria-pressed',selected.has(i+1)?'true':'false'));
+  const left=PICKS-arr.length;
+  $('hint').textContent=left>0?('Pick '+left+' more '+(left===1?'number.':'numbers.')):'Seven numbers picked. Tap one to swap it.';
+  render(arr);
+}
+function datesList(ds){
+  return ds.map(d=>fmtDate(d[0])+' (bonus '+d[8]+')').join('; ');
+}
+function render(arr){
+  const r=$('result');
+  if(!DRAWS.length){ r.innerHTML='<div class="verdict wait"><h2>Loading the draw history</h2></div>'; return; }
+  if(arr.length<PICKS){
+    r.innerHTML='<div class="verdict wait"><h2>Waiting for your line</h2><p>The answer shows up as soon as you pick the seventh number.</p></div>';
+    return;
+  }
+  const a=analyze(arr);
+  let html='';
+  if(a.exact.length){
+    html+='<div class="verdict hit"><h2>Yes, this line has been drawn before</h2><p>'+(a.exact.length>1?'It came up on:':'It came up on')+' <b>'+datesList(a.exact)+'</b>.</p></div>';
+  }else{
+    html+='<div class="verdict clear"><h2>No, this line has never been drawn</h2><p>None of the '+DRAWS.length.toLocaleString('en-CA')+' draws on file used exactly these seven numbers.</p></div>';
+  }
+  html+='<div class="detail"><h3>How close has it come?</h3>';
+  const bd=a.bestDraws[a.bestDraws.length-1];
+  if(a.best<PICKS){
+    html+='<p>The closest past draw matched <b>'+a.best+' of 7</b>: '+fmtDate(bd[0])+' ('+bd.slice(1,8).join(', ')+')'+(a.bestDraws.length>1?'. '+(a.bestDraws.length-1)+' other '+(a.bestDraws.length===2?'draw':'draws')+' also matched '+a.best+'.':'.')+'</p>';
+  }
+  const max=Math.max(...a.dist.slice(3));
+  html+='<div class="bars" aria-label="Past draws by number of matches">';
+  for(let k=PICKS;k>=3;k--){
+    const w=max?Math.round(a.dist[k]/max*100):0;
+    html+='<span class="mono">'+k+' of 7</span><span class="bar"><i style="width:'+w+'%"></i></span><span class="mono">'+a.dist[k]+'</span>';
+  }
+  html+='</div>';
+  if(a.since){
+    const lim=a.since===POOL_52_FROM?'51 and 52 have only been in play since April 14, 2026':'50 has only been in play since May 14, 2019';
+    html+='<p>Your line includes '+a.mx+'. '+lim+', so only '+a.eligible+' of '+DRAWS.length.toLocaleString('en-CA')+' draws could have matched it.</p>';
+  }
+  html+='</div>';
+  r.innerHTML=html;
+}
+$('clear').addEventListener('click',()=>{selected.clear(); refresh();});
+
+
+let SHAPE=null;
+function setLearned(){ $('learned').textContent='Learned from '+SHAPE.n+' draws: line total '+SHAPE.sumLo+' to '+SHAPE.sumHi+', '+[...SHAPE.oddOK].sort((a,b)=>a-b).join(', ')+' odd numbers, at most '+SHAPE.consMax+' consecutive pairs.'; }
+$('suggest').addEventListener('click',()=>{
+  const lines=makeLines(Number($('howMany').value),{spread:$('optSpread').checked,freq:$('optFreq').checked},SHAPE);
+  $('sugg').innerHTML=lines.map(l=>'<li class="clear" data-line="'+l.join(' ')+'"><b>'+l.join(' ')+'</b><br>Not drawn before.<br><button class="btn use" type="button">Load into checker</button></li>').join('');
+});
+$('sugg').addEventListener('click',e=>{
+  const btn=e.target.closest('.use'); if(!btn) return;
+  selected.clear(); btn.closest('li').dataset.line.split(' ').forEach(n=>selected.add(Number(n)));
+  refresh(); window.scrollTo({top:0,behavior:'smooth'});
+});
+
+function esc(t){return t.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
+function onData(text){
+  const {draws,problems}=parseCSV(text);
+  if(!draws.length){ showLoadError('draws.csv was found but has no valid draws.'); return; }
+  setDraws(draws); SHAPE=learnShape(); setLearned();
+  $('range').textContent=fmtDate(DRAWS[0][0])+' to '+fmtDate(DRAWS[DRAWS.length-1][0]);
+  $('count').textContent=DRAWS.length.toLocaleString('en-CA');
+  $('latest').textContent=fmtDate(DRAWS[DRAWS.length-1][0]);
+  $('latestTop').textContent='Latest draw on file: '+fmtDate(DRAWS[DRAWS.length-1][0]);
+  const w=$('dataWarn');
+  if(problems.length){ w.hidden=false; w.innerHTML='<h2>Check draws.csv</h2><p>'+problems.length+' '+(problems.length===1?'line was':'lines were')+' skipped:</p><ul>'+problems.map(p=>'<li>'+esc(p)+'</li>').join('')+'</ul>'; }
+  $('suggest').disabled=false; refresh(); showAddCheck();
+}
+function showLoadError(msg){
+  $('result').innerHTML='<div class="verdict hit"><h2>Can’t load the draw history</h2><p>'+esc(msg)+' Open this page from its GitHub Pages address (ending in github.io), not by double-clicking the file.</p></div>';
+}
+fetch('../draws.csv',{cache:'no-store'}).then(r=>{ if(!r.ok) throw new Error(r.status); return r.text(); }).then(onData).catch(()=>showLoadError('draws.csv couldn’t be read.'));
+
+
+const LS={get(k){try{return localStorage.getItem(k);}catch(e){return null;}},set(k,v){try{localStorage.setItem(k,v);}catch(e){}},del(k){try{localStorage.removeItem(k);}catch(e){}}};
+function detectRepo(){
+  const h=location.hostname;
+  if(!h.endsWith('.github.io')) return '';
+  const seg=location.pathname.split('/').filter(Boolean)[0];
+  return h.split('.')[0]+'/'+((seg&&!seg.endsWith('.html'))?seg:h);
+}
+function getRepo(){return LS.get('lm_repo')||detectRepo();}
+function localToday(){const d=new Date(),p=n=>String(n).padStart(2,'0');return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate());}
+$('addDate').max=localToday();
+let forceAdd=false;
+function openConnectPanel(){
+  const d=$('connect'); d.open=true; d.scrollIntoView({behavior:'smooth',block:'start'});
+  try{ $('connToken').focus({preventScroll:true}); }catch(e){}
+}
+function updateConn(){
+  const repo=getRepo(), tok=LS.get('lm_token'), on=!!(tok&&repo);
+  $('connRepo').value=repo;
+  $('connStatus').textContent=on?('Connected: this device can add draws to '+repo+'.'):'Not connected yet. You can still use “Copy line for GitHub” without a token.';
+  $('connLineText').textContent=on?('GitHub is connected on this device ('+repo+').'):'GitHub isn’t connected, so Refresh only reloads the file.';
+  $('openConnect').textContent=on?'Change':'Connect GitHub';
+}
+updateConn();
+$('openConnect').addEventListener('click',openConnectPanel);
+function connMsg(kind,t){ const m=$('connMsg'); m.textContent=t; m.style.color=kind==='ok'?'var(--clear-ink)':(kind==='bad'?'var(--hit-ink)':'var(--muted)'); }
+$('connSave').addEventListener('click',async()=>{
+  const repo=$('connRepo').value.trim(), tok=$('connToken').value.trim().replace(/^["']|["']$/g,'');
+  if(!/^[\w.-]+\/[\w.-]+$/.test(repo)){ connMsg('bad','The repository must look like yourname/lotto-checker (your GitHub username, a slash, the repository name).'); return; }
+  if(!tok){ connMsg('bad','Paste the token into the “Paste your token here” box first.'); return; }
+  if(!/^(github_pat_|ghp_|gho_|ghu_|ghs_)/.test(tok)){ connMsg('bad','That doesn’t look like a GitHub token. A token starts with github_pat_ (or ghp_). Copy it again from GitHub; it’s only shown once, right after you generate it.'); return; }
+  const btn=$('connSave'); btn.disabled=true; connMsg('info','Checking the token with GitHub…');
+  try{
+    const r=await fetch('https://api.github.com/repos/'+repo,{headers:ghHeaders(tok),cache:'no-store'});
+    if(r.status===401){ connMsg('bad','GitHub didn’t accept this token. It may have been copied incompletely, or it was replaced or deleted. Generate or copy it again. Nothing was saved.'); return; }
+    if(r.status===404||r.status===403){ connMsg('bad','This token can’t see '+repo+'. Check the repository name, and that the token’s Repository access includes this repository. Nothing was saved.'); return; }
+    if(!r.ok){ connMsg('bad','GitHub returned an error ('+r.status+'). Nothing was saved.'); return; }
+    LS.set('lm_repo',repo); LS.set('lm_token',tok); $('connToken').value=''; updateConn();
+    connMsg('ok','Token accepted and saved on this device. Refresh draws and Add draw will use it. (Refresh also needs Actions set to Read and write on the token.)');
+  }catch(e){
+    LS.set('lm_repo',repo); LS.set('lm_token',tok); $('connToken').value=''; updateConn();
+    connMsg('info','Saved, but couldn’t reach GitHub to test it. Check your connection, then press Refresh draws.');
+  }finally{ btn.disabled=false; }
+});
+$('connRemove').addEventListener('click',()=>{ LS.del('lm_token'); $('connToken').value=''; updateConn(); connMsg('info','Token removed from this device.'); });
+
+function currentAdd(){return validateDraw($('addDate').value,$('addMain').value,$('addBonus').value,localToday());}
+function showAddCheck(){
+  const box=$('addCheck');
+  if(!$('addDate').value&&!$('addMain').value.trim()&&!$('addBonus').value.trim()){ box.innerHTML=''; return null; }
+  if(!DRAWS.length){ box.innerHTML=''; return null; }
+  const v=currentAdd();
+  v.gate=[];
+  if(!v.errors.length){
+    const conf=parseLine($('addConfirm').value);
+    const same=conf.length===8&&[...conf.slice(0,7)].sort((a,b)=>a-b).join(',')===v.draw.slice(1,8).join(',')&&conf[7]===v.draw[8];
+    if(!conf.length) v.gate.push('Retype the seven main numbers and the bonus in the “Retype to confirm” box.');
+    else if(!same) v.gate.push('The retyped numbers don’t match the numbers above. Check both against the official result.');
+    if(!$('addVerified').checked) v.gate.push('Compare the date and numbers with the official result, then tick the box.');
+  }
+  if(v.errors.length){
+    box.innerHTML='<div class="verdict hit"><h3>Fix this before adding</h3><ul>'+v.errors.map(e=>'<li>'+esc(e)+'</li>').join('')+'</ul></div>';
+  }else if(v.gate.length){
+    box.innerHTML='<div class="verdict"><h3>Not ready to add yet</h3><ul>'+v.gate.map(e=>'<li>'+esc(e)+'</li>').join('')+'</ul><p class="mono">'+esc(v.line)+'</p></div>';
+  }else if(v.warnings.length){
+    box.innerHTML='<div class="verdict"><h3>Check these, then add</h3><ul>'+v.warnings.map(e=>'<li>'+esc(e)+'</li>').join('')+'</ul><p class="mono">'+esc(v.line)+'</p></div>';
+  }else{
+    box.innerHTML='<div class="verdict clear"><h3>Looks good</h3><p class="mono">'+esc(v.line)+'</p></div>';
+  }
+  return v;
+}
+function resetForce(){ forceAdd=false; $('addGo').textContent='Check and add draw'; }
+['addDate','addMain','addBonus','addConfirm'].forEach(id=>$(id).addEventListener('input',()=>{
+  if(id!=='addConfirm') $('addVerified').checked=false;   // numbers changed: verify again
+  resetForce(); $('addStatus').innerHTML=''; showAddCheck();
+}));
+$('addVerified').addEventListener('change',()=>{ resetForce(); $('addStatus').innerHTML=''; showAddCheck(); });
+function status(kind,title,msg){ $('addStatus').innerHTML='<div class="verdict '+kind+'"><h3>'+esc(title)+'</h3><p>'+esc(msg)+'</p></div>'; }
+
+function b64decode(b){ const bin=atob(b.replace(/\s/g,'')); return new TextDecoder().decode(Uint8Array.from(bin,c=>c.charCodeAt(0))); }
+function b64encode(t){ const bytes=new TextEncoder().encode(t); let bin=''; bytes.forEach(x=>bin+=String.fromCharCode(x)); return btoa(bin); }
+function apiProblem(code){
+  if(code===401) return 'GitHub didn’t accept the token. Check that it was copied in full and hasn’t expired.';
+  if(code===403) return 'The token isn’t allowed to change this repository. It needs Contents set to Read and write for this repository only. (GitHub also returns this if you’ve sent too many requests; wait a few minutes.)';
+  if(code===404) return 'GitHub can’t find that repository or draws.csv, or the token can’t see it. Check the repository name and the token’s repository access.';
+  return 'GitHub returned an error ('+code+'). Nothing was added.';
+}
+async function commitDraw(repo,token,draw,line){
+  const url='https://api.github.com/repos/'+repo+'/contents/draws.csv';
+  const headers={Authorization:'Bearer '+token,Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'};
+  for(let attempt=0;attempt<2;attempt++){
+    const g=await fetch(url,{headers,cache:'no-store'});
+    if(!g.ok){ const e=new Error(apiProblem(g.status)); e.api=true; throw e; }
+    const meta=await g.json();
+    let text=b64decode(meta.content);
+    if(parseCSV(text).draws.some(d=>d[0]===draw[0])){ const e=new Error('That date is already in draws.csv on GitHub, so nothing was added. Reload the page to see it.'); e.api=true; throw e; }
+    if(!text.endsWith('\n')) text+='\n';
+    text+=line+'\n';
+    const p=await fetch(url,{method:'PUT',headers:{...headers,'Content-Type':'application/json'},body:JSON.stringify({message:'Add draw '+draw[0],content:b64encode(text),sha:meta.sha})});
+    if(p.ok) return text;
+    if((p.status===409||p.status===422)&&attempt===0) continue;
+    const e=new Error(apiProblem(p.status)); e.api=true; throw e;
+  }
+}
+$('addGo').addEventListener('click',async()=>{
+  $('addStatus').innerHTML='';
+  if(!DRAWS.length){ status('hit','Not ready','The draw history hasn’t loaded yet.'); return; }
+  const v=showAddCheck();
+  if(!v||v.errors.length||v.gate.length) return;
+  if(v.warnings.length&&!forceAdd){ forceAdd=true; $('addGo').textContent='Add anyway'; return; }
+  const repo=getRepo(), tok=LS.get('lm_token');
+  if(!tok||!repo){ $('connect').open=true; status('hit','Connect GitHub first','Follow the steps under “Connect GitHub”, or use “Copy line for GitHub” to add this draw by hand.'); return; }
+  const btn=$('addGo'); btn.disabled=true; btn.textContent='Adding…';
+  try{
+    const text=await commitDraw(repo,tok,v.draw,v.line);
+    onData(text);
+    ['addDate','addMain','addBonus','addConfirm'].forEach(id=>$(id).value=''); $('addVerified').checked=false; $('addCheck').innerHTML='';
+    status('clear','Draw added','Saved '+v.line+' to '+repo+'. Other devices will see it in about 1 to 2 minutes.');
+  }catch(e){
+    status('hit','Nothing was added',e.api?e.message:'Couldn’t reach GitHub. Check your connection and try again.');
+  }finally{ btn.disabled=false; resetForce(); }
+});
+$('addCopy').addEventListener('click',async()=>{
+  $('addStatus').innerHTML='';
+  if(!DRAWS.length) return;
+  const v=showAddCheck();
+  if(!v||v.errors.length||v.gate.length) return;
+  const repo=getRepo(); let copied=false;
+  try{ await navigator.clipboard.writeText(v.line); copied=true; }catch(e){}
+  status('clear',copied?'Line copied':'Copy this line',(copied?'':v.line+' ')+'In GitHub, click the pencil icon, add the line at the end of draws.csv on its own row, then commit.');
+  if(repo) window.open('https://github.com/'+repo+'/edit/main/draws.csv','_blank','noopener');
+});
+
+
+const POLL_MS=window.LM_POLL_MS||4000, POLL_TRIES=window.LM_POLL_TRIES||50;   // about 3 minutes
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+function ghHeaders(token){return {Authorization:'Bearer '+token,Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'};}
+function apiErr(code,what){ const e=new Error(what||apiProblem(code)); e.api=true; return e; }
+function rstatus(kind,title,msg,link,showConnect){
+  $('refreshStatus').innerHTML='<div class="verdict '+kind+'"><h3>'+esc(title)+'</h3><p>'+esc(msg)+(link?' <a href="'+esc(link)+'" target="_blank" rel="noopener">See the run</a>':'')+'</p>'+(showConnect?'<button type="button" class="linkbtn" data-act="connect" style="color:inherit">Open connection settings</button>':'')+'</div>';
+}
+$('refreshStatus').addEventListener('click',e=>{ if(e.target.closest('[data-act="connect"]')) openConnectPanel(); });
+$('refreshOfficial').checked=LS.get('lm_req_official')==='1';
+$('refreshOfficial').addEventListener('change',()=>LS.set('lm_req_official',$('refreshOfficial').checked?'1':'0'));
+async function readCsvFromGitHub(repo,token){
+  const g=await fetch('https://api.github.com/repos/'+repo+'/contents/draws.csv',{headers:ghHeaders(token),cache:'no-store'});
+  if(!g.ok) throw apiErr(g.status);
+  return b64decode((await g.json()).content);
+}
+function newSince(before){ return DRAWS.filter(d=>!before.has(d[0])).map(d=>d[0]); }
+$('refreshBtn').addEventListener('click',async()=>{
+  const btn=$('refreshBtn'), label=btn.textContent, before=new Set(DRAWS.map(d=>d[0]));
+  btn.disabled=true; $('refreshStatus').innerHTML='';
+  const repo=getRepo(), tok=LS.get('lm_token');
+  try{
+    if(!tok||!repo){
+      btn.textContent='Reloading…';
+      const r=await fetch('../draws.csv',{cache:'no-store'}); if(!r.ok) throw new Error('read');
+      onData(await r.text());
+      const add=newSince(before);
+      rstatus(add.length?'clear':'wait',add.length?'Draws reloaded':'Already up to date',
+        add.length?('New on file: '+add.map(fmtDate).join('; ')+'.'):'No new draws in the file. To fetch new results automatically, press “Connect GitHub” under the Refresh button and set up the checker from the guide.');
+      return;
+    }
+    const H=ghHeaders(tok);
+    btn.textContent='Starting…'; rstatus('wait','Starting the check','Asking GitHub to look for new draws. This takes about a minute.');
+    const info=await fetch('https://api.github.com/repos/'+repo,{headers:H,cache:'no-store'});
+    if(!info.ok) throw apiErr(info.status);
+    const branch=(await info.json()).default_branch||'main';
+    const t0=Date.now();
+    const d=await fetch('https://api.github.com/repos/'+repo+'/actions/workflows/update-draws.yml/dispatches',{method:'POST',headers:{...H,'Content-Type':'application/json'},
+      body:JSON.stringify({ref:branch,inputs:{dry_run:'false',require_official:$('refreshOfficial').checked?'true':'false'}})});
+    if(d.status!==204){
+      let said=''; try{ said=((await d.json()).message||'').trim(); }catch(e){}
+      const tail=said?(' GitHub’s exact message: “'+said.replace(/[“”]/g,'"')+'”.'):'';
+      if(d.status===404) throw apiErr(404,'GitHub can’t find the “Update draws” workflow in '+repo+'. Check that .github/workflows/update-draws.yml exists in the main branch and that the repository name is exactly right.'+tail);
+      if(d.status===403){
+        let why='The token can’t start workflows. On GitHub, open this exact token and check: Repository access includes '+repo+', and under Repository permissions Actions is “Read and write” (then click Update). Also check Settings, Actions, General allows actions to run. If you created a new token, paste it into the Connect panel and save it here.';
+        if(/disabled/i.test(said)) why='GitHub says Actions are turned off for this repository. Open Settings, Actions, General, and allow actions to run.';
+        throw apiErr(403,why+tail);
+      }
+      if(d.status===422) throw apiErr(422,'GitHub wouldn’t start the workflow. Check that update-draws.yml is the version from the guide, including the “workflow_dispatch” section.'+tail);
+      throw apiErr(d.status,apiProblem(d.status)+tail);
+    }
+    btn.textContent='Checking…';
+    let run=null;
+    for(let i=0;i<POLL_TRIES;i++){
+      await sleep(POLL_MS);
+      const rr=await fetch('https://api.github.com/repos/'+repo+'/actions/workflows/update-draws.yml/runs?event=workflow_dispatch&per_page=5',{headers:H,cache:'no-store'});
+      if(!rr.ok) throw apiErr(rr.status);
+      const list=(await rr.json()).workflow_runs||[];
+      run=list.find(x=>Date.parse(x.created_at)>=t0-30000)||null;
+      if(run){ rstatus('wait','Checking for new draws',run.status==='completed'?'Finishing up…':'GitHub is reading the results sites now. This usually takes under a minute.',run.html_url); if(run.status==='completed') break; }
+    }
+    const fresh=await readCsvFromGitHub(repo,tok); onData(fresh);
+    const add=newSince(before);
+    if(!run||run.status!=='completed'){
+      rstatus('wait','Still working','The check hasn’t finished yet. Wait a minute and press Refresh draws again.',run&&run.html_url);
+    }else if(run.conclusion!=='success'){
+      rstatus('hit','The check didn’t finish','GitHub reported “'+run.conclusion+'”. Nothing was added by this run.',run.html_url);
+    }else if(add.length){
+      rstatus('clear','Added '+add.length+' new '+(add.length===1?'draw':'draws'),add.map(fmtDate).join('; ')+'. These were agreed by several sources and saved to draws.csv.',run.html_url);
+    }else{
+      rstatus('wait','No new verified draws yet','The sources may not have published the latest draw, or they don’t all show the same numbers. Try again later.',run.html_url);
+    }
+  }catch(e){
+    rstatus('hit','Couldn’t refresh',e.api?e.message:'Couldn’t reach GitHub. Check your connection and try again.',null,!!(e.api&&/token|permission|repository/i.test(e.message)));
+  }finally{ btn.disabled=false; btn.textContent=label; }
+});
+
+function rowHtml(text){
+  const nums=parseLine(text);
+  const err=validate(nums);
+  if(err) return '<li><b>'+text.trim().replace(/[<>&]/g,'')+'</b><br>Can’t check this one. '+err+'</li>';
+  const a=analyze(nums);
+  if(a.exact.length) return '<li class="hit"><b>'+a.line.join(' ')+'</b><br>Drawn before: '+datesList(a.exact)+'.</li>';
+  return '<li class="clear"><b>'+a.line.join(' ')+'</b><br>Never drawn. Closest past draw matched '+a.best+' of 7.</li>';
+}
+$('checkMany').addEventListener('click',()=>{
+  if(!DRAWS.length) return;
+  const lines=$('many').value.split(/\n/).filter(l=>l.trim());
+  $('rows').innerHTML=lines.length?lines.map(rowHtml).join(''):'<li>Add at least one line of seven numbers first.</li>';
+});
+$('clearMany').addEventListener('click',()=>{$('many').value=''; $('rows').innerHTML='';});
+</script>
+</body>
+</html> -->
