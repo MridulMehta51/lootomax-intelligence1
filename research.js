@@ -27,10 +27,11 @@ function renderResearch(){
  $("anaTriplets").innerHTML='<table class="table"><tr><th>Triplet</th><th>Observed draws</th></tr>'+tr.map(x=>'<tr><td>'+x[0]+'</td><td>'+x[1]+'</td></tr>').join("")+'</table>';
  const gaps=nums.slice().sort((x,y)=>y.gap-x.gap).slice(0,12);
  $("anaGaps").innerHTML='<table class="table"><tr><th>Number</th><th>Draws since seen</th><th>Appearances</th></tr>'+gaps.map(x=>'<tr><td>'+x.n+'</td><td>'+x.gap+'</td><td>'+x.c+'</td></tr>').join("")+'</table>';
- $("anaStructure").innerHTML='<div class="facts"><div><b>'+(odd/a.length).toFixed(2)+'</b><small>Mean odd / draw</small></div><div><b>'+(low/a.length).toFixed(2)+'</b><small>Mean low / draw</small></div><div><b>'+(100*adjacent/a.length).toFixed(1)+'%</b><small>Draws with adjacent pair</small></div><div><b>'+(overlapN?(overlapSum/overlapN).toFixed(2):"—")+'</b><small>Mean overlap with previous</small></div></div><p class="fine">Low half is relative to each draw's number pool. Adjacent means at least one consecutive pair.</p>';
+ $("anaStructure").innerHTML='<div class="facts"><div><b>'+(odd/a.length).toFixed(2)+'</b><small>Mean odd / draw</small></div><div><b>'+(low/a.length).toFixed(2)+'</b><small>Mean low / draw</small></div><div><b>'+(100*adjacent/a.length).toFixed(1)+'%</b><small>Draws with adjacent pair</small></div><div><b>'+(overlapN?(overlapSum/overlapN).toFixed(2):"—")+'</b><small>Mean overlap with previous</small></div></div><p class="fine">Low half is relative to each draw number pool. Adjacent means at least one consecutive pair.</p>';
  $("researchStatus").textContent=a.length+" draws · "+a[a.length-1].date+" to "+a[0].date;
 }
-function randomLine(){const a=Array.from({length:52},(_,i)=>i+1);for(let i=a.length-1;i>0;i--){const j=crypto.getRandomValues(new Uint32Array(1))[0]%(i+1);[a[i],a[j]]=[a[j],a[i]]}return a.slice(0,7)}
+function randomBelow(m){const limit=Math.floor(4294967296/m)*m;let x;do{x=crypto.getRandomValues(new Uint32Array(1))[0]}while(x>=limit);return x%m}
+function randomLine(){const a=Array.from({length:52},(_,i)=>i+1);for(let i=a.length-1;i>0;i--){const j=randomBelow(i+1);[a[i],a[j]]=[a[j],a[i]]}return a.slice(0,7)}
 function runMonteCarlo(){
  const saved=JSON.parse(localStorage.getItem("lmi_portfolios_v1")||"[]"),p=saved.find(x=>x.id===Number($("mcPortfolio").value));if(!p){$("mcDetail").innerHTML="<p>Select a saved portfolio first.</p>";return}
  const lines=(p.lines||[]).filter(l=>l.length===7&&new Set(l).size===7&&l.every(n=>n>=1&&n<=52));if(!lines.length){$("mcDetail").innerHTML="<p>No valid 1–52 lines in this portfolio.</p>";return}
