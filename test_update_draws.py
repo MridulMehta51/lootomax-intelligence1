@@ -114,7 +114,7 @@ class T(unittest.TestCase):
         self.assertEqual(r['text'].count('\n'), BASE.count('\n') + 2 - 1 + 1)
         self.assertNotIn('\n\n', r['text'])
     def test_real_file_passes_format_check_offline(self):
-        real = os.path.join(os.path.dirname(__file__), '..', 'draws.csv')
+        real = os.path.join(os.path.dirname(__file__), 'draws.csv')
         r = u.run(real, check_only=True, fetch=lambda url: (_ for _ in ()).throw(OSError('offline')), today=TODAY)
         self.assertEqual(r['errors'], []); self.assertEqual(r['code'], 0)
 
