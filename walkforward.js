@@ -13,7 +13,7 @@ function parseCSV(t){
 }
 function rng(seed){let a=seed>>>0;return()=>{a+=0x6D2B79F5;let t=a;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return((t^(t>>>14))>>>0)/4294967296}}
 function seedFor(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0}
-function pickTop(scores,m,descending){return Array.from({length:m},(_,i)=>i+1).sort((a,b)=>{const d=scores[b]-scores[a];return (descending?-d:d)||a-b}).slice(0,7)}
+function pickTop(scores,m,descending){return Array.from({length:m},(_,i)=>i+1).sort((a,b)=>{const d=scores[b]-scores[a];return (descending?d:-d)||a-b}).slice(0,7)}
 function randomLine(m,random){const a=Array.from({length:m},(_,i)=>i+1);for(let i=0;i<7;i++){const j=i+Math.floor(random()*(m-i));[a[i],a[j]]=[a[j],a[i]]}return a.slice(0,7)}
 function matches(line,actual){let n=0;for(const x of line)if(actual.includes(x))n++;return n}
 function summarize(a){const n=a.length,mean=a.reduce((s,x)=>s+x,0)/Math.max(1,n),variance=a.reduce((s,x)=>s+(x-mean)**2,0)/Math.max(1,n-1),ci=1.96*Math.sqrt(variance/Math.max(1,n));return{n,mean,lo:Math.max(0,mean-ci),hi:mean+ci,three:a.filter(x=>x>=3).length/Math.max(1,n),four:a.filter(x=>x>=4).length/Math.max(1,n),dist:Array.from({length:8},(_,i)=>a.filter(x=>x===i).length)}}
