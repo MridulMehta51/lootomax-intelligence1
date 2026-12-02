@@ -4,17 +4,13 @@ on:
   push:
     paths:
       - 'index.html'
-      - 'research.js'
-      - 'walkforward.js'
-      - 'dashboards.js'
-      - 'advanced-tools.js'
+      - '*.js'
+      - '.github/workflows/validate-frontend.yml'
   pull_request:
     paths:
       - 'index.html'
-      - 'research.js'
-      - 'walkforward.js'
-      - 'dashboards.js'
-      - 'advanced-tools.js'
+      - '*.js'
+      - '.github/workflows/validate-frontend.yml'
   workflow_dispatch:
 
 permissions:
@@ -28,9 +24,16 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Check browser JavaScript syntax
+      - name: Check every browser JavaScript module
         run: |
-          node --check research.js
-          node --check walkforward.js
-          node --check dashboards.js
-          node --check advanced-tools.js
+          for file in *.js; do
+            echo "Checking $file"
+            node --check "$file"
+          done
+      - name: Verify PWA shell files
+        run: |
+          test -s manifest.webmanifest
+          test -s sw.js
+          test -s icons/icon.svg
+          grep -q 'rel="manifest"' index.html
+          grep -q 'serviceWorker.register' index.html

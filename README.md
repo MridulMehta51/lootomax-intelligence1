@@ -81,3 +81,10 @@ The dashboard's `research.js` module computes descriptive statistics directly fr
 ## Public-facing business website
 
 The site includes an independent-project brand identity, About, Plans & Pricing (clearly marked as free/current and future offerings), Contact & Support via GitHub, FAQ, and plain-language privacy, terms and responsible-play information. No invented company registration, staffed support team, business address, email, subscription or payment system is represented as live. The platform is not affiliated with OLG or the official Lotto Max operator.
+
+
+## Installable app and offline support
+
+The site is a Progressive Web App (PWA). On supported browsers, use the install prompt or the browser's install menu to add it to your home screen. The application shell and analytics modules are cached for offline opening after the first successful visit. Historical draw data is refreshed from the network when available and falls back to the most recently cached copy while offline. Local portfolios and group plans remain in that browser's local storage; they are not synced between devices.
+
+Offline mode does not guarantee that the latest draw data is available. Check the dataset timestamp and reconnect before relying on updates.
