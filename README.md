@@ -24,6 +24,7 @@ The original repository is unchanged. The new dashboard loads the committed root
 - Selectable historical windows: all draws, each game era, and rolling latest 50/100/250/500 draws.
 - 10,000-trial Monte Carlo comparison of a saved portfolio against equally sized random portfolios.
 - Backtesting of saved lines against historical main numbers.
+- Chronological walk-forward validation: frequency, cold-number and recency heuristics are trained only on prior same-era draws and evaluated on unseen draws against randomized baselines.
 - Local browser storage for user-created portfolios and additional imports.
 
 ## Run locally
@@ -66,6 +67,7 @@ The dashboard's `research.js` module computes descriptive statistics directly fr
 
 - [Historical dataset audit](docs/HISTORICAL-DATA-AUDIT.md)
 - [Analytics methodology](docs/ANALYTICS-METHODOLOGY.md)
+- [Walk-forward validation methodology](docs/WALK-FORWARD-VALIDATION.md)
 - [Original project snapshot](legacy/)
 
 ## Official references
