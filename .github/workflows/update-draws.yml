@@ -93,7 +93,7 @@ jobs:
               "latest_draw": latest,
               "draw_count": len(rows),
               "last_updated_by": "GitHub Actions verified multi-source updater"
-          }, indent=2) + "\\n", encoding="utf-8")
+          }, indent=2), encoding="utf-8")
           PY
           git add draws.csv dataset-meta.json
           git commit -m "Add ${{ steps.check.outputs.added }} verified draw(s) and refresh dataset metadata"
