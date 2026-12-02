@@ -9,6 +9,8 @@ on:
   push:
     paths:
       - 'draws.csv'
+      - 'scripts/update_draws.py'
+      - 'test_update_draws.py'
   pull_request:
     paths:
       - 'draws.csv'
@@ -25,5 +27,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      - name: Run updater regression tests
+        run: python -m unittest -v test_update_draws.py
       - name: Validate and audit
         run: python scripts/update_draws.py --csv draws.csv --check --audit 15
