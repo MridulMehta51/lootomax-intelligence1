@@ -1,0 +1,183 @@
+name: Update draws
+
+# Looks for new Lotto Max draws after each draw night, cross-checks several results sites,
+# and adds a draw to draws.csv only when the sites agree exactly.
+#
+# SCHEDULE (all times UTC, because GitHub schedules run in UTC):
+#   Draws are Tuesday and Friday at 10:30 pm Eastern, which is Wednesday and Saturday 02:30 or 03:30 UTC.
+#   Scheduled runs check every 30 minutes from 02:10 to 09:40 UTC on those mornings, then once more
+#   at 14:30 UTC on Wed, Thu, Sat and Sun as a catch-up. A run exits within seconds, without contacting
+#   any site, when the latest draw is already on file.
+#
+# SAVING IS ON by default for scheduled runs. To pause it, create a repository variable
+#   AUTO_ADD = false   (Settings > Secrets and variables > Actions > Variables).
+# To run it by hand: Actions tab > Update draws > Run workflow.
+
+on:
+  schedule:
+    - cron: '10,40 2-9 * * 3,6'
+    - cron: '30 14 * * 0,3,4,6'
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'Dry run: only report, do not save'
+        type: boolean
+        default: true
+      require_official:
+        description: 'Also compare with the official WCLC page when it can be read'
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+  pages: write
+
+concurrency:
+  group: update-draws
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Check the files are in place
+        run: |
+          for f in draws.csv scripts/update_draws.py; do
+            if [ ! -f "$f" ]; then
+              echo "::error::$f is missing from the repository. Add it as described in the setup guide (Part 4, step 1), then run this again."
+              exit 1
+            fi
+          done
+
+      - name: Work out the mode
+        id: mode
+        run: |
+          WRITE=""
+          OFFICIAL=""
+          SKIP=""
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            if [ "${{ inputs.dry_run }}" != "true" ]; then WRITE="--write"; fi
+            if [ "${{ inputs.require_official }}" = "true" ]; then OFFICIAL="--require-official"; fi
+          else
+            SKIP="--skip-if-current"
+            if [ "${{ vars.AUTO_ADD }}" != "false" ]; then WRITE="--write"; fi
+            if [ "${{ vars.REQUIRE_OFFICIAL }}" = "true" ]; then OFFICIAL="--require-official"; fi
+          fi
+          echo "write=$WRITE" >> "$GITHUB_OUTPUT"
+          echo "official=$OFFICIAL" >> "$GITHUB_OUTPUT"
+          echo "skip=$SKIP" >> "$GITHUB_OUTPUT"
+
+      - name: Run the checker
+        id: check
+        run: python scripts/update_draws.py --csv draws.csv ${{ steps.mode.outputs.write }} ${{ steps.mode.outputs.official }} ${{ steps.mode.outputs.skip }}
+
+      - name: Save new draws
+        if: steps.mode.outputs.write != '' && steps.check.outputs.added != '0'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add draws.csv
+          git commit -m "Add ${{ steps.check.outputs.added }} new draw(s), verified by multiple sources"
+          git pull --rebase
+          git push
+
+      - name: Ask GitHub Pages to rebuild
+        if: steps.mode.outputs.write != '' && steps.check.outputs.added != '0'
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X POST "repos/${{ github.repository }}/pages/builds"
+
+
+# name: Update draws
+
+# # Looks for new Lotto Max draws after each draw night, cross-checks several sources,
+# # and adds a draw to draws.csv only when the sources agree exactly.
+# #
+# # SAFE BY DEFAULT: scheduled runs only REPORT what they would add until you create the
+# # repository variable AUTO_ADD = true (Settings > Secrets and variables > Actions > Variables).
+# # To run it by hand: Actions tab > Update draws > Run workflow.
+
+# on:
+#   schedule:
+#     - cron: '0 6,14 * * 3,6'    # Wed and Sat, 06:00 and 14:00 UTC (the morning after a Tue/Fri draw)
+#     - cron: '0 14 * * 4,0'      # Thu and Sun, 14:00 UTC (catch anything that was late)
+#   workflow_dispatch:
+#     inputs:
+#       dry_run:
+#         description: 'Dry run: only report, do not save'
+#         type: boolean
+#         default: true
+#       require_official:
+#         description: 'Also require the official WCLC page to show the draw'
+#         type: boolean
+#         default: false
+
+# permissions:
+#   contents: write
+#   pages: write
+
+# concurrency:
+#   group: update-draws
+#   cancel-in-progress: false
+
+# jobs:
+#   update:
+#     runs-on: ubuntu-latest
+#     steps:
+#       - uses: actions/checkout@v4
+
+#       - uses: actions/setup-python@v5
+#         with:
+#           python-version: '3.12'
+
+#       - name: Check the files are in place
+#         run: |
+#           for f in draws.csv scripts/update_draws.py; do
+#             if [ ! -f "$f" ]; then
+#               echo "::error::$f is missing from the repository. Add it as described in the setup guide (Part 4, step 1), then run this again."
+#               exit 1
+#             fi
+#           done
+
+#       - name: Work out the mode
+#         id: mode
+#         run: |
+#           WRITE=""
+#           OFFICIAL=""
+#           if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+#             if [ "${{ inputs.dry_run }}" != "true" ]; then WRITE="--write"; fi
+#             if [ "${{ inputs.require_official }}" = "true" ]; then OFFICIAL="--require-official"; fi
+#           else
+#             if [ "${{ vars.AUTO_ADD }}" = "true" ]; then WRITE="--write"; fi
+#             if [ "${{ vars.REQUIRE_OFFICIAL }}" = "true" ]; then OFFICIAL="--require-official"; fi
+#           fi
+#           echo "write=$WRITE" >> "$GITHUB_OUTPUT"
+#           echo "official=$OFFICIAL" >> "$GITHUB_OUTPUT"
+
+#       - name: Run the checker
+#         id: check
+#         run: python scripts/update_draws.py --csv draws.csv ${{ steps.mode.outputs.write }} ${{ steps.mode.outputs.official }}
+
+#       - name: Save new draws
+#         if: steps.mode.outputs.write != '' && steps.check.outputs.added != '0'
+#         run: |
+#           git config user.name "github-actions[bot]"
+#           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+#           git add draws.csv
+#           git commit -m "Add ${{ steps.check.outputs.added }} new draw(s), verified by multiple sources"
+#           git pull --rebase
+#           git push
+
+#       - name: Ask GitHub Pages to rebuild
+#         if: steps.mode.outputs.write != '' && steps.check.outputs.added != '0'
+#         continue-on-error: true
+#         env:
+#           GH_TOKEN: ${{ github.token }}
+#         run: gh api -X POST "repos/${{ github.repository }}/pages/builds"
