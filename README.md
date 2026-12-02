@@ -25,7 +25,8 @@ The original repository is unchanged. The new dashboard loads the committed root
 - 10,000-trial Monte Carlo comparison of a saved portfolio against equally sized random portfolios.
 - Backtesting of saved lines against historical main numbers.
 - Chronological walk-forward validation: frequency, cold-number and recency heuristics are trained only on prior same-era draws and evaluated on unseen draws against randomized baselines.
-- Advanced probability tools with exact hypergeometric match odds, group-play cost/prize splitting and portfolio Monte Carlo simulation.\n- Advanced interactive dashboards for rolling number trends, era-adjusted profiles, draw-sum and structure distributions, pair co-occurrence, selected-number relationships and saved-portfolio coverage.
+- Advanced probability tools with exact hypergeometric match odds, group-play cost/prize splitting and portfolio Monte Carlo simulation.
+- Advanced interactive dashboards for rolling number trends, era-adjusted profiles, draw-sum and structure distributions, pair co-occurrence, selected-number relationships and saved-portfolio coverage.
 - Local browser storage for user-created portfolios and additional imports.
 
 ## Run locally
