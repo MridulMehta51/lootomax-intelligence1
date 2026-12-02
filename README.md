@@ -76,3 +76,8 @@ The dashboard's `research.js` module computes descriptive statistics directly fr
 
 - [OLG Lotto Max](https://www.olg.ca/en/lottery/play-lotto-max-encore/about.html)
 - [OLG How to Play](https://www.olg.ca/en/lottery/play-lotto-max-encore/how-to-play.html)
+
+
+## Public-facing business website
+
+The site includes an independent-project brand identity, About, Plans & Pricing (clearly marked as free/current and future offerings), Contact & Support via GitHub, FAQ, and plain-language privacy, terms and responsible-play information. No invented company registration, staffed support team, business address, email, subscription or payment system is represented as live. The platform is not affiliated with OLG or the official Lotto Max operator.
