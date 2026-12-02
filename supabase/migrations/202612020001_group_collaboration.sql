@@ -11,7 +11,8 @@ set search_path = public
 as $$
   select coalesce(
     cardinality(p_numbers) = 7
-    and (select count(distinct n) = 7 and bool_and(n between 1 and 52) from unnest(p_numbers) as t(n)),
+    and (select count(distinct n) = 7 and bool_and(n between 1 and 52) from unnest(p_numbers) as t(n))
+    and p_numbers = (select array_agg(n order by n) from unnest(p_numbers) as t(n)),
     false
   );
 $$;
@@ -94,7 +95,7 @@ set search_path = public
 as $$
 begin
   insert into public.lmi_group_members(group_id, user_id, display_name, share_percent)
-  values (new.id, new.owner_id, coalesce(nullif(current_setting('request.jwt.claims', true)::jsonb->>'email',''), 'Group owner'), 100);
+  values (new.id, new.owner_id, coalesce(nullif(coalesce(nullif(current_setting('request.jwt.claims', true),''),'{}')::jsonb->>'email',''), 'Group owner'), 100);
   return new;
 end;
 $$;
@@ -103,6 +104,24 @@ drop trigger if exists lmi_group_owner_member on public.lmi_groups;
 create trigger lmi_group_owner_member
 after insert on public.lmi_groups
 for each row execute function public.lmi_add_group_owner_member();
+
+
+create or replace function public.lmi_create_group(p_name text, p_line_price_cad numeric default 0, p_prize_estimate_cad numeric default 0)
+returns table(group_id uuid, invite_code text)
+language plpgsql security definer
+set search_path = public
+as $
+declare v_group public.lmi_groups%rowtype;
+begin
+  if auth.uid() is null then raise exception 'Sign in before creating a group'; end if;
+  if p_name is null or char_length(trim(p_name)) not between 1 and 80 then raise exception 'Group name must be between 1 and 80 characters'; end if;
+  if p_line_price_cad < 0 or p_prize_estimate_cad < 0 then raise exception 'Amounts cannot be negative'; end if;
+  insert into public.lmi_groups(name,owner_id,line_price_cad,prize_estimate_cad)
+  values(trim(p_name),auth.uid(),coalesce(p_line_price_cad,0),coalesce(p_prize_estimate_cad,0))
+  returning * into v_group;
+  return query select v_group.id,v_group.invite_code;
+end;
+$;
 
 create or replace function public.lmi_join_group(p_invite_code text, p_display_name text)
 returns table(group_id uuid, group_name text, member_id uuid)
@@ -178,9 +197,6 @@ alter table public.lmi_group_events enable row level security;
 drop policy if exists "Members can view their groups" on public.lmi_groups;
 create policy "Members can view their groups" on public.lmi_groups
 for select to authenticated using (public.lmi_is_group_member(id));
-drop policy if exists "Authenticated users can create their own groups" on public.lmi_groups;
-create policy "Authenticated users can create their own groups" on public.lmi_groups
-for insert to authenticated with check (owner_id=auth.uid());
 drop policy if exists "Owners can update their groups" on public.lmi_groups;
 create policy "Owners can update their groups" on public.lmi_groups
 for update to authenticated using (owner_id=auth.uid()) with check (owner_id=auth.uid());
@@ -207,10 +223,10 @@ create policy "Group members can view events" on public.lmi_group_events
 for select to authenticated using (public.lmi_is_group_member(group_id));
 
 revoke all on public.lmi_groups, public.lmi_group_members, public.lmi_group_lines, public.lmi_group_events from anon;
-grant select, insert, update on public.lmi_groups to authenticated;
+grant select, update on public.lmi_groups to authenticated;
 grant select, update on public.lmi_group_members to authenticated;
 grant select, insert, delete on public.lmi_group_lines to authenticated;
 grant select on public.lmi_group_events to authenticated;
-grant execute on function public.lmi_join_group(text,text) to authenticated;
+revoke all on function public.lmi_create_group(text,numeric,numeric) from public;\nrevoke all on function public.lmi_join_group(text,text) from public;\nrevoke all on function public.lmi_set_member_share(uuid,numeric) from public;\nrevoke all on function public.lmi_finalize_group_shares(uuid) from public;\ngrant execute on function public.lmi_create_group(text,numeric,numeric) to authenticated;\ngrant execute on function public.lmi_join_group(text,text) to authenticated;
 grant execute on function public.lmi_set_member_share(uuid,numeric) to authenticated;
 grant execute on function public.lmi_finalize_group_shares(uuid) to authenticated;
