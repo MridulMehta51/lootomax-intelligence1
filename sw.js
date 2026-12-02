@@ -1,8 +1,8 @@
 "use strict";
-const CACHE="lmi-shell-v1";
+const CACHE="lmi-shell-v2";
 const SHELL=[
  "./","./index.html","./manifest.webmanifest","./icons/icon.svg",
- "./smart-builder.js","./strategy-arena.js","./group-play.js","./sandbox.js",
+ "./smart-builder.js","./strategy-arena.js","./group-play.js","./academy.js","./sandbox.js",
  "./research.js","./walkforward.js","./dashboards.js","./advanced-tools.js"
 ];
 self.addEventListener("install",event=>{

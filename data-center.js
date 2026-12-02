@@ -1,6 +1,6 @@
 (function(){
 "use strict";
-const KEYS=["lmi_draws_v1","lmi_portfolios_v1","lmi_group_play_v1","lmi_last_seen_draw_v1","lmi_draw_alerts_v1"];
+const KEYS=["lmi_draws_v1","lmi_portfolios_v1","lmi_group_play_v1","lmi_last_seen_draw_v1","lmi_draw_alerts_v1","lmi_academy_progress_v1"];
 const $=id=>document.getElementById(id);
 let pending=null;
 function read(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}}
@@ -9,7 +9,7 @@ function counts(d){return{draws:Array.isArray(d.lmi_draws_v1)?d.lmi_draws_v1.len
 function render(){
  const d=data(),c=counts(d),bytes=KEYS.reduce((n,k)=>n+(localStorage.getItem(k)||"").length*2,0);
  $("myDataSummary").innerHTML='<div class="mydata-stat"><b>'+c.portfolios+'</b><small>Saved portfolios</small></div><div class="mydata-stat"><b>'+c.draws+'</b><small>Local draw records</small></div><div class="mydata-stat"><b>'+c.groups+'</b><small>Saved group plans</small></div><div class="mydata-stat"><b>'+Math.max(1,Math.round(bytes/1024))+' KB</b><small>Approximate local storage</small></div>';
- const labels={"lmi_draws_v1":"Imported draw history","lmi_portfolios_v1":"Saved number portfolios","lmi_group_play_v1":"Group plans & participation","lmi_last_seen_draw_v1":"Last seen draw marker","lmi_draw_alerts_v1":"Draw notification preference"};
+ const labels={"lmi_draws_v1":"Imported draw history","lmi_portfolios_v1":"Saved number portfolios","lmi_group_play_v1":"Group plans & participation","lmi_last_seen_draw_v1":"Last seen draw marker","lmi_draw_alerts_v1":"Draw notification preference","lmi_academy_progress_v1":"Learning academy progress"};
  $("myDataInventory").innerHTML=KEYS.map(k=>'<div class="mydata-row"><b>'+labels[k]+'</b><span>'+(d[k]===undefined?"Not stored":Array.isArray(d[k])?d[k].length+" records":"Saved")+'</span></div>').join("");
 }
 function download(){
@@ -24,6 +24,7 @@ function validate(obj){
  for(const k of Object.keys(d))if(!KEYS.includes(k))throw Error("Backup contains an unsupported data field: "+k);
  for(const k of ["lmi_draws_v1","lmi_portfolios_v1","lmi_group_play_v1"])if(d[k]!==undefined&&!Array.isArray(d[k]))throw Error("Invalid record format for "+k+".");
  if(d.lmi_last_seen_draw_v1!==undefined&&typeof d.lmi_last_seen_draw_v1!=="string")throw Error("Invalid last-seen draw marker.");
+ if(d.lmi_academy_progress_v1!==undefined&&(!d.lmi_academy_progress_v1||typeof d.lmi_academy_progress_v1!=="object"||!Array.isArray(d.lmi_academy_progress_v1.completed)||typeof d.lmi_academy_progress_v1.capstone!=="boolean"))throw Error("Invalid learning progress record.");
  if(d.lmi_draw_alerts_v1!==undefined&&!["true","false"].includes(String(d.lmi_draw_alerts_v1)))throw Error("Invalid notification preference.");
  return d;
 }
