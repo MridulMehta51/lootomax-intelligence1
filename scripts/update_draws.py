@@ -314,14 +314,14 @@ def run(csv_path, write=False, require_official=False, audit_n=10, check_only=Fa
             warns.append('Skipped %s: %s.' % (d, p))
             continue
         confirmed = official is not None and val in official
-        if require_official and official is not None and not confirmed:
-            # the official page could be read and it does not show this draw: that is a real disagreement
-            warns.append('Held back %s: the official WCLC page is readable but does not show these numbers (it usually shows only the latest draw).' % d)
+        if require_official and official is None:
+            warns.append('Held back %s: official WCLC confirmation was required, but the official page could not be read.' % d)
+            continue
+        if require_official and not confirmed:
+            # Fail closed when official confirmation is explicitly required.
+            warns.append('Held back %s: the readable official WCLC page does not show these numbers (it usually shows only the latest draw).' % d)
             continue
         accepted.append((d, val, who[val], confirmed))
-
-    if require_official and official is None and accepted:
-        warns.append('Official confirmation is switched on, but the official WCLC page can’t be read from here (it blocks automated access), so these draws were accepted on the strength of the independent sources alone.')
     if len(accepted) > MAX_ADD:
         warns.append('More than %d new draws found; adding only the first %d this run.' % (MAX_ADD, MAX_ADD))
         accepted = accepted[:MAX_ADD]
