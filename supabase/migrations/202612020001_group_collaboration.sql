@@ -83,7 +83,7 @@ as $$
   );
 $$;
 
-revoke all on function public.lmi_is_group_member(uuid) from public;
+revoke all on function public.lmi_valid_line(integer[]) from public;\nrevoke all on function public.lmi_add_group_owner_member() from public;\ngrant execute on function public.lmi_valid_line(integer[]) to authenticated;\nrevoke all on function public.lmi_is_group_member(uuid) from public;
 revoke all on function public.lmi_is_group_owner(uuid) from public;
 grant execute on function public.lmi_is_group_member(uuid) to authenticated;
 grant execute on function public.lmi_is_group_owner(uuid) to authenticated;
@@ -95,7 +95,7 @@ set search_path = public
 as $$
 begin
   insert into public.lmi_group_members(group_id, user_id, display_name, share_percent)
-  values (new.id, new.owner_id, coalesce(nullif(coalesce(nullif(current_setting('request.jwt.claims', true),''),'{}')::jsonb->>'email',''), 'Group owner'), 100);
+  values (new.id, new.owner_id, left(coalesce(nullif(coalesce(nullif(current_setting('request.jwt.claims', true),''),'{}')::jsonb->>'email',''), 'Group owner'),48), 100);
   return new;
 end;
 $$;
