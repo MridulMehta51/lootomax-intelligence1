@@ -7,12 +7,14 @@ on:
       - 'research.js'
       - 'walkforward.js'
       - 'dashboards.js'
+      - 'advanced-tools.js'
   pull_request:
     paths:
       - 'index.html'
       - 'research.js'
       - 'walkforward.js'
       - 'dashboards.js'
+      - 'advanced-tools.js'
   workflow_dispatch:
 
 permissions:
@@ -31,3 +33,4 @@ jobs:
           node --check research.js
           node --check walkforward.js
           node --check dashboards.js
+          node --check advanced-tools.js
