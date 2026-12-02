@@ -32,7 +32,7 @@ function svgLine(values,labels){
 }
 function bars(items,labelKey,valueKey){
  const max=Math.max(1,...items.map(x=>x[valueKey]));
- return '<div style="display:grid;gap:9px">'+items.map(x=>'<div style="display:grid;grid-template-columns:90px 1fr 42px;gap:9px;align-items:center;font-size:10px"><span style="color:#c5d1e1">'+esc(x[labelKey])+'</span><span style="height:9px;background:#263951;border-radius:10px;overflow:hidden"><span style="display:block;width:'+(100*x[valueKey]/max)+'%;height:100%;background:linear-gradient(90deg,#668f36,#b9f36b);border-radius:10px"></span></span><b style="text-align:right;color:#edf3fb">'+fmt(x[valueKey],0)+'</b></div>').join("")+'</div>';
+ return '<div style="display:grid;gap:9px">'+items.map(x=>'<div style="display:grid;grid-template-columns:90px 1fr 42px;gap:9px;align-items:center;font-size:10px"><span style="color:#c5d1e1">'+esc(x[labelKey])+'</span><span style="height:9px;background:#263951;border-radius:10px;overflow:hidden"><span style="display:block;width:'+(100*x[valueKey]/max)+'%;height:100%;background:linear-gradient(90deg,#668f36,#b9f36b);border-radius:10px"></span></span><b style="text-align:right;color:#edf3fb">'+fmt(x[valueKey],x[valueKey]<5?2:0)+'</b></div>').join("")+'</div>';
 }
 function compute(){
  const a=selected();if(!a.length){$("dashStatus").textContent="No draws in this window";return}
