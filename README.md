@@ -67,6 +67,7 @@ The dashboard's `research.js` module computes descriptive statistics directly fr
 
 - [Historical dataset audit](docs/HISTORICAL-DATA-AUDIT.md)
 - [Analytics methodology](docs/ANALYTICS-METHODOLOGY.md)
+- [Walk-forward validation methodology](docs/WALK-FORWARD-VALIDATION.md)
 - [Original project snapshot](legacy/)
 
 ## Official references
