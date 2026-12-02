@@ -1,36 +1,67 @@
 # Lotto Max Intelligence
 
-An independent, browser-based Lotto Max analytics workspace.
+An independent browser-based Lotto Max analytics workspace, now populated with the historical dataset and data-maintenance pipeline from the original [MridulMehta51/lootomax](https://github.com/MridulMehta51/lootomax) repository.
 
-## Features
+## Integrated from the original repository
 
-- Random selection generator with optional balanced parity, low/high distribution, sequence avoidance and portfolio overlap constraints.
-- Four selections per simulated $6 play, reflecting the current Ontario format.
+- `draws.csv`: 1,291 historical draws from 2009-09-25 through 2026-11-27.
+- `scripts/update_draws.py`: multi-source draw collection and cross-checking utility.
+- `.github/workflows/update-draws.yml`: scheduled draw update workflow.
+- `.github/workflows/validate-draws.yml`: dataset validation workflow.
+- `test_update_draws.py`: automated tests for the updater and validation rules.
+- `legacy/`: preserved copies of the original web pages, stylesheet and favicon.
+
+The original repository is unchanged. The new dashboard loads the committed root `draws.csv` automatically and merges it with any browser-local imported records.
+
+## Current features
+
+- Random selection generator with optional parity, low/high distribution, sequence-avoidance and portfolio-overlap constraints.
+- Four selections per simulated $6 play.
 - Portfolio saving, number coverage and pairwise overlap matrix.
-- CSV import/export for historical draw records.
-- Frequency distribution from imported draws.
-- Historical backtesting of saved lines against main draw numbers.
-- Local browser storage; no account or backend required.
+- Historical CSV import/export.
+- Frequency distribution based on imported main draw results.
+- Backtesting of saved lines against historical main numbers.
+- Local browser storage for user-created portfolios and additional imports.
 
 ## Run locally
 
-Open `index.html` in a modern browser. The app is a static single-page application and requires no build step.
+Serve the repository directory over HTTP (rather than opening the HTML file directly, because the dashboard fetches `draws.csv`):
+
+```bash
+python -m http.server 8000
+```
+
+Then open http://localhost:8000.
+
+No frontend build step is required.
 
 ## Historical CSV format
 
 Required headers: `date,n1,n2,n3,n4,n5,n6,n7`
 
-Optional: `bonus`
+Optional header: `bonus`
 
-Use ISO dates (`YYYY-MM-DD`). Draws before 2026-04-14 are validated against 1–50; draws from 2026-04-14 onward are validated against 1–52. Verify imported data against official results.
+The application and updater account for all three historical number pools:
+
+- 1–49 before 2019-05-14
+- 1–50 from 2019-05-14 through 2026-04-13
+- 1–52 from 2026-04-14 onward
+
+Dates use ISO format (`YYYY-MM-DD`). Imported data is not independently authenticated by the browser app; use the updater validation and official/provincial sources.
 
 ## Important statistical limitation
 
-A fair lottery draw is random and independent. Every valid selection has equal probability. Historical frequencies, gaps, pair counts, balance filters and backtests describe past data; they do not predict future results or improve the underlying odds. Diversifying a portfolio can reduce duplicated lines, but does not increase an individual line's jackpot probability.
+A fair lottery draw is random and independent. Every valid selection has equal probability under the applicable game rules. Historical frequencies, gaps, pairs, balance filters and backtests describe past data; they do not predict future results or improve the underlying odds. Diversifying a portfolio can reduce duplicated lines, but does not increase the probability of an individual line winning.
 
 This is not an OLG product and does not sell tickets or predict winning numbers.
 
+## Documentation
+
+- [Historical dataset audit](docs/HISTORICAL-DATA-AUDIT.md)
+- [Analytics methodology](docs/ANALYTICS-METHODOLOGY.md)
+- [Original project snapshot](legacy/)
+
 ## Official references
 
-- [OLG Lotto Max — current game information](https://www.olg.ca/en/lottery/play-lotto-max-encore/about.html)
-- [OLG — how to play](https://www.olg.ca/en/lottery/play-lotto-max-encore/how-to-play.html)
+- [OLG Lotto Max](https://www.olg.ca/en/lottery/play-lotto-max-encore/about.html)
+- [OLG How to Play](https://www.olg.ca/en/lottery/play-lotto-max-encore/how-to-play.html)
