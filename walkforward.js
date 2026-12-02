@@ -32,12 +32,15 @@ function run(){
   const recent=Array.from({length:m},(_,j)=>j+1).sort((a,b)=>last[b]-last[a]||a-b).slice(0,7);
   all.hot.push(matches(hot,target.numbers));all.cold.push(matches(cold,target.numbers));all.recent.push(matches(recent,target.numbers));
   const random=rng(seedFor(target.date+"|"+trainN+"|"+trials));
-  for(let t=0;t<trials;t++)all.random.push(matches(randomLine(m,random),target.numbers));
+  let randomSum=0;
+  for(let t=0;t<trials;t++){const hit=matches(randomLine(m,random),target.numbers);all.random.push(hit);randomSum+=hit}
+  randomDrawMeans.push(randomSum/trials);
   evaluated++;
  }
  if(!evaluated){$("wfResults").innerHTML='<p class="empty">Not enough prior draws for this training window. Try a smaller training window or include all eras.</p>';return}
  const labels={hot:"Most frequent (training window)",cold:"Least frequent (training window)",recent:"Most recently seen",random:"Random baseline"};
  const stats=Object.fromEntries(Object.entries(all).map(([k,v])=>[k,summarize(v)]));
+ stats.random={...summarize(randomDrawMeans),three:all.random.filter(x=>x>=3).length/all.random.length,four:all.random.filter(x=>x>=4).length/all.random.length,dist:Array.from({length:8},(_,i)=>all.random.filter(x=>x===i).length)};
  const order=["hot","cold","recent","random"];
  $("wfResults").innerHTML='<div class="facts"><div><b>'+evaluated.toLocaleString()+'</b><small>Unseen draws tested</small></div><div><b>'+trainN+'</b><small>Prior same-era training draws</small></div><div><b>'+trials.toLocaleString()+'</b><small>Random lines per test draw</small></div><div><b>'+skipped.toLocaleString()+'</b><small>Skipped (insufficient history)</small></div></div><div style="overflow:auto"><table class="table"><tr><th>Method</th><th>Mean matches</th><th>95% CI</th><th>3+ matches</th><th>4+ matches</th></tr>'+order.map(k=>{const s=stats[k];return'<tr><td>'+labels[k]+'</td><td><b>'+s.mean.toFixed(4)+'</b></td><td>'+s.lo.toFixed(4)+'–'+s.hi.toFixed(4)+'</td><td>'+pct(s.three)+'</td><td>'+pct(s.four)+'</td></tr>'}).join("")+'</table></div><h3>Match-count distribution</h3><div style="overflow:auto"><table class="table"><tr><th>Method</th>'+Array.from({length:8},(_,i)=>'<th>'+i+'</th>').join("")+'</tr>'+order.map(k=>'<tr><td>'+labels[k]+'</td>'+stats[k].dist.map((v,i)=>'<td>'+(k==="random"?pct(v/all.random.length):v.toLocaleString())+'</td>').join("")+'</tr>').join("")+'</table></div><p class="fine">The random row is shown as percentages because it contains '+(evaluated*trials).toLocaleString()+' random lines; other methods make one prediction per held-out draw. The random-baseline confidence interval is calculated across per-draw simulation averages (not by pretending all simulated lines are independent test draws). Intervals are descriptive, not evidence of a predictive edge.</p><p class="fine">Test period: '+eligible[first].date+' to '+eligible[eligible.length-1].date+'. Training is strictly chronological and restricted to the same historical number pool as each test draw.</p>';
  $("wfStatus").textContent="Completed · "+evaluated+" test draws";
