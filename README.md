@@ -25,6 +25,7 @@ The original repository is unchanged. The new dashboard loads the committed root
 - 10,000-trial Monte Carlo comparison of a saved portfolio against equally sized random portfolios.
 - Backtesting of saved lines against historical main numbers.
 - Chronological walk-forward validation: frequency, cold-number and recency heuristics are trained only on prior same-era draws and evaluated on unseen draws against randomized baselines.
+- Advanced interactive dashboards for rolling number trends, era-adjusted profiles, draw-sum and structure distributions, pair co-occurrence, selected-number relationships and saved-portfolio coverage.
 - Local browser storage for user-created portfolios and additional imports.
 
 ## Run locally
@@ -61,7 +62,7 @@ This is not an OLG product and does not sell tickets or predict winning numbers.
 
 ## Advanced research engine
 
-The dashboard's `research.js` module computes descriptive statistics directly from the committed dataset. Expected number and pair counts are adjusted for the valid number pool on each historical draw date. The Monte Carlo panel compares a saved portfolio with fresh random portfolios under simulated fair 7-of-52 draws. These are exploratory diagnostics, not predictive models or evidence of a winning edge.
+The dashboard's `research.js` module computes descriptive statistics directly from the committed dataset. The `dashboards.js` module adds filterable visual dashboards and portfolio coverage summaries. Expected number and pair counts are adjusted for the valid number pool on each historical draw date. The Monte Carlo panel compares a saved portfolio with fresh random portfolios under simulated fair 7-of-52 draws. These are exploratory diagnostics, not predictive models or evidence of a winning edge.
 
 ## Documentation
 

@@ -6,11 +6,13 @@ on:
       - 'index.html'
       - 'research.js'
       - 'walkforward.js'
+      - 'dashboards.js'
   pull_request:
     paths:
       - 'index.html'
       - 'research.js'
       - 'walkforward.js'
+      - 'dashboards.js'
   workflow_dispatch:
 
 permissions:
@@ -28,3 +30,4 @@ jobs:
         run: |
           node --check research.js
           node --check walkforward.js
+          node --check dashboards.js
