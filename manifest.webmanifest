@@ -1,0 +1,16 @@
+{
+  "id": "./",
+  "name": "Lotto Max Intelligence",
+  "short_name": "Lotto Max",
+  "description": "Independent Lotto Max analytics, probability research and group-play planning.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0b1220",
+  "theme_color": "#0b1220",
+  "categories": ["education", "utilities"],
+  "icons": [
+    {"src": "./icons/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable"}
+  ]
+}
