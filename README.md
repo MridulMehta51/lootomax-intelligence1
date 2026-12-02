@@ -88,3 +88,8 @@ The site includes an independent-project brand identity, About, Plans & Pricing 
 The site is a Progressive Web App (PWA). On supported browsers, use the install prompt or the browser's install menu to add it to your home screen. The application shell and analytics modules are cached for offline opening after the first successful visit. Historical draw data is refreshed from the network when available and falls back to the most recently cached copy while offline. Local portfolios and group plans remain in that browser's local storage; they are not synced between devices.
 
 Offline mode does not guarantee that the latest draw data is available. Check the dataset timestamp and reconnect before relying on updates.
+
+
+## Learning Academy
+
+The Learning Academy provides five self-paced lessons and interactive quizzes on combination odds, independent draws, historical frequency, portfolio coverage and selection-pattern myths. Quiz progress and the final portfolio challenge are stored locally in the browser and can be included in a My Data backup. Completing lessons does not provide predictions or improve lottery odds.
