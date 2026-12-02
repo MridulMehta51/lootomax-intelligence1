@@ -82,8 +82,21 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add draws.csv
-          git commit -m "Add ${{ steps.check.outputs.added }} new draw(s), verified by multiple sources"
+          python - <<'PY'
+          import json
+          from datetime import datetime, timezone
+          from pathlib import Path
+          rows = [line.strip() for line in Path("draws.csv").read_text(encoding="utf-8").splitlines() if line.strip() and not line.lower().startswith("date,")]
+          latest = max((line.split(",", 1)[0] for line in rows), default=None)
+          Path("dataset-meta.json").write_text(json.dumps({
+              "updated_at": datetime.now(timezone.utc).isoformat(),
+              "latest_draw": latest,
+              "draw_count": len(rows),
+              "last_updated_by": "GitHub Actions verified multi-source updater"
+          }, indent=2) + "\\n", encoding="utf-8")
+          PY
+          git add draws.csv dataset-meta.json
+          git commit -m "Add ${{ steps.check.outputs.added }} verified draw(s) and refresh dataset metadata"
           git pull --rebase
           git push
 
