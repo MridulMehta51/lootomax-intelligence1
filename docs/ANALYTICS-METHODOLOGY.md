@@ -59,3 +59,16 @@ Optional column: `bonus`
 - OLG Lotto Max: https://www.olg.ca/en/lottery/play-lotto-max-encore/about.html
 - OLG How to Play: https://www.olg.ca/en/lottery/play-lotto-max-encore/how-to-play.html
 - Check current official game conditions before relying on prices, prize tiers or odds.
+
+
+## Advanced research engine
+
+The `research.js` module adds:
+- Exposure-adjusted main-number frequencies. For each draw, expected appearances are accumulated as 7 divided by that draw's valid pool size for every number in that pool. This prevents the 1–49, 1–50 and 1–52 eras from being treated as equal exposure for numbers introduced later.
+- Historical sample windows for all draws, each game era, and the latest 50, 100, 250 or 500 draws.
+- Pair co-occurrence with per-draw expected probability 42 divided by m(m−1), where m is that draw's number pool.
+- Triplet co-occurrence, current recency gaps, odd/even and low/high averages, adjacent-pair prevalence and overlap with the preceding draw.
+- A chi-square-style descriptive discrepancy statistic. It is not presented as a calibrated p-value or formal significance result.
+- A 10,000-trial Monte Carlo comparison of a saved portfolio against random portfolios with the same number of lines under simulated fair 7-of-52 draws.
+
+Monte Carlo results should converge toward equal per-line hit rates. Differences in finite simulations are sampling noise. A portfolio's best-line statistic can vary with overlap between lines, but that does not improve any individual line's jackpot probability.
