@@ -9,7 +9,7 @@ This migration is the database foundation for authenticated, cross-device group 
 - `lmi_group_lines`: unique 7-number combinations for each group.
 - `lmi_group_events`: read-only activity history for group members.
 - Row Level Security: only authenticated group members can read their group records; only owners can update group settings, member shares and ticket lines.
-- RPC functions: join by invitation code, update a member's share and finalize shares after checking that they total 100%.
+- RPC functions: create a group with a database-generated invitation secret, join by invitation code, update a member's share and finalize shares after checking that they total 100%.
 
 ## Setup
 
@@ -22,7 +22,7 @@ This migration is the database foundation for authenticated, cross-device group 
 
 ## Invitation model
 
-The group invite code is generated in the database and is not readable by anonymous visitors. An authenticated user joins through `lmi_join_group(invite_code, display_name)`; the function returns only the group ID, group name and new/existing membership ID. Share links should use the invite code as a bearer secret and should not expose the full group roster or ticket portfolio in a URL.
+The group invite code is generated in the database and is not readable by anonymous visitors. An authenticated owner creates a group through `lmi_create_group(name, line_price_cad, prize_estimate_cad)`; the function returns the group ID and a database-generated invitation code. An authenticated user joins through `lmi_join_group(invite_code, display_name)`; the function returns only the group ID, group name and new/existing membership ID. Direct table inserts are not granted to browser clients. Share links should use the invite code as a bearer secret and should not expose the full group roster or ticket portfolio in a URL.
 
 ## Important boundaries
 
