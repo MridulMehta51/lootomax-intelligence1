@@ -1,0 +1,27 @@
+(function(){
+"use strict";
+const $=id=>document.getElementById(id);
+const selected=new Set();
+const pool=52;
+const fmt=n=>Number(n).toLocaleString("en-CA");
+function randomLine(){const a=Array.from({length:pool},(_,i)=>i+1);for(let i=0;i<7;i++){const j=i+Math.floor(Math.random()*(pool-i));[a[i],a[j]]=[a[j],a[i]]}return a.slice(0,7).sort((x,y)=>x-y)}
+function matches(a,b){const set=new Set(b);return a.reduce((n,x)=>n+(set.has(x)?1:0),0)}
+function renderGrid(){const grid=$("sbNumberGrid");grid.innerHTML=Array.from({length:pool},(_,i)=>i+1).map(n=>'<button type="button" class="sb-number" data-sb-number="'+n+'" aria-pressed="'+selected.has(n)+'" '+(selected.size>=7&&!selected.has(n)?"disabled":"")+'>'+String(n).padStart(2,"0")+'</button>').join("");grid.querySelectorAll("[data-sb-number]").forEach(b=>b.addEventListener("click",()=>{const n=Number(b.dataset.sbNumber);if(selected.has(n))selected.delete(n);else if(selected.size<7)selected.add(n);render()}))}
+function line(){return Array.from(selected).sort((a,b)=>a-b)}
+function balls(a){return '<div class="balls">'+a.map(n=>'<span class="ball '+(n>26?"hi":"")+'">'+String(n).padStart(2,"0")+'</span>').join("")+'</div>'}
+function fingerprint(){const a=line();if(a.length!==7){$("sbFingerprint").innerHTML='<div><b>—</b><small>Odd / even</small></div><div><b>—</b><small>Low / high</small></div><div><b>—</b><small>Sum</small></div><div><b>—</b><small>Consecutive pairs</small></div>';$("sbExplain").textContent="Choose seven numbers to see a structural breakdown.";return}
+const odd=a.filter(n=>n%2).length,low=a.filter(n=>n<=26).length,sum=a.reduce((s,n)=>s+n,0),adj=a.slice(1).filter((n,i)=>n===a[i]+1).length;
+$("sbFingerprint").innerHTML='<div><b>'+odd+' / '+(7-odd)+'</b><small>Odd / even</small></div><div><b>'+low+' / '+(7-low)+'</b><small>Low / high</small></div><div><b>'+sum+'</b><small>Number sum</small></div><div><b>'+adj+'</b><small>Consecutive pairs</small></div>';
+let notes=[];if(adj)notes.push(adj+" adjacent pair"+(adj>1?"s":""));else notes.push("no adjacent pairs");notes.push(odd+" odd and "+(7-odd)+" even");notes.push(low+" numbers in 1–26");$("sbExplain").innerHTML='<p>Your line contains '+notes.join(", ")+'. These describe its shape only. This fingerprint does not change its probability of being drawn.</p><p class="fine">There are '+fmt(133784560)+' possible 7-number combinations in the 1–52 format. Each exact line has a 1 in 133,784,560 jackpot chance.</p>'}
+function render(){renderGrid();const a=line();$("sbPickStatus").textContent=a.length+" of 7 selected · Current pool 1–52";$("sbChosen").innerHTML=a.length?balls(a):'<span class="fine">Your seven numbers will appear here.</span>';$("sbSave").disabled=a.length!==7;$("sbRun").disabled=a.length!==7;fingerprint();if(a.length!==7)$("sbResults").textContent="Build a seven-number line to unlock the experiment."}
+function pct(n,total){return (100*n/total).toFixed(2)+"%"}
+function run(){const a=line();if(a.length!==7)return;const trials=Number($("sbTrials").value),user=Array(8).fill(0),baseline=Array(8).fill(0);let userBest=0,baseBest=0;
+for(let i=0;i<trials;i++){const draw=randomLine(),random=randomLine(),u=matches(a,draw),r=matches(random,draw);user[u]++;baseline[r]++;if(u>=userBest)userBest=u;if(r>=baseBest)baseBest=r}
+const u3=user.slice(3).reduce((s,n)=>s+n,0),r3=baseline.slice(3).reduce((s,n)=>s+n,0);
+const rows=[3,4,5,6,7].map(k=>'<div class="sb-bar-row"><span>'+k+'+ matches</span><span class="sb-bar-track"><i style="width:'+Math.max(1,100*user.slice(k).reduce((s,n)=>s+n,0)/trials)+'%"></i></span><b>'+pct(user.slice(k).reduce((s,n)=>s+n,0),trials)+'</b></div>').join("");
+$("sbResults").innerHTML='<div class="sb-result-grid"><div><b>'+fmt(trials)+'</b><small>Simulated draws</small></div><div><b>'+pct(u3,trials)+'</b><small>Your line · 3+ matches</small></div><div><b>'+pct(r3,trials)+'</b><small>Random line · 3+ matches</small></div><div><b>'+Math.abs(u3-r3)+'</b><small>Difference in trials</small></div></div><h3 style="font-size:12px">Your line · match distribution</h3><div class="sb-bars">'+rows+'</div><p class="fine">This is one finite simulation. Differences are random sampling noise, not evidence that one selection method is better. The exact probability is identical for every valid line. Try running it again to see the results move.</p>';
+}
+function saveLine(){const a=line();if(a.length!==7)return;let items=[];try{items=JSON.parse(localStorage.getItem("lmi_portfolios_v1")||"[]")}catch(e){}items.unshift({id:Date.now(),name:"Sandbox line "+new Date().toLocaleString(),created:new Date().toISOString(),lines:[a]});localStorage.setItem("lmi_portfolios_v1",JSON.stringify(items));$("sbPickStatus").textContent="Saved locally to your portfolio · "+a.join(" · ")}
+function init(){render();$("sbRandom").addEventListener("click",()=>{selected.clear();randomLine().forEach(n=>selected.add(n));render()});$("sbClear").addEventListener("click",()=>{selected.clear();render()});$("sbRun").addEventListener("click",run);$("sbSave").addEventListener("click",saveLine);document.querySelectorAll('[data-view="sandbox"]').forEach(b=>b.addEventListener("click",render))}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();
+})();
