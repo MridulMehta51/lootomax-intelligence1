@@ -1,7 +1,7 @@
 import os, sys, tempfile, unittest
 from datetime import date
 sys.path.insert(0, os.path.dirname(__file__))
-import update_draws as u
+from scripts import update_draws as u
 
 BASE = 'date,n1,n2,n3,n4,n5,n6,n7,bonus\n2026-11-17,3,4,10,24,32,46,52,7\n2026-11-20,6,8,20,33,40,44,47,41\n'
 NEW = {  # date -> (mains, bonus)
