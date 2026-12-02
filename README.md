@@ -19,7 +19,10 @@ The original repository is unchanged. The new dashboard loads the committed root
 - Four selections per simulated $6 play.
 - Portfolio saving, number coverage and pairwise overlap matrix.
 - Historical CSV import/export.
-- Frequency distribution based on imported main draw results.
+- Exposure-adjusted frequency analysis across the 1–49, 1–50 and 1–52 game eras.
+- Pair and triplet co-occurrence, observed-vs-expected ratios, recency gaps, parity and consecutive-number summaries.
+- Selectable historical windows: all draws, each game era, and rolling latest 50/100/250/500 draws.
+- 10,000-trial Monte Carlo comparison of a saved portfolio against equally sized random portfolios.
 - Backtesting of saved lines against historical main numbers.
 - Local browser storage for user-created portfolios and additional imports.
 
@@ -54,6 +57,10 @@ Dates use ISO format (`YYYY-MM-DD`). Imported data is not independently authenti
 A fair lottery draw is random and independent. Every valid selection has equal probability under the applicable game rules. Historical frequencies, gaps, pairs, balance filters and backtests describe past data; they do not predict future results or improve the underlying odds. Diversifying a portfolio can reduce duplicated lines, but does not increase the probability of an individual line winning.
 
 This is not an OLG product and does not sell tickets or predict winning numbers.
+
+## Advanced research engine
+
+The dashboard's `research.js` module computes descriptive statistics directly from the committed dataset. Expected number and pair counts are adjusted for the valid number pool on each historical draw date. The Monte Carlo panel compares a saved portfolio with fresh random portfolios under simulated fair 7-of-52 draws. These are exploratory diagnostics, not predictive models or evidence of a winning edge.
 
 ## Documentation
 
