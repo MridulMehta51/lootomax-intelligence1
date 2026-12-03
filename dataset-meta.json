@@ -1,6 +1,6 @@
 {
-  "updated_at": null,
-  "latest_draw": "2026-11-27",
-  "draw_count": 1291,
-  "last_updated_by": "Historical dataset baseline; next verified update will set timestamp"
+  "updated_at": "2026-12-03T07:02:03.030955+00:00",
+  "latest_draw": "2026-12-01",
+  "draw_count": 1292,
+  "last_updated_by": "GitHub Actions verified multi-source updater"
 }
